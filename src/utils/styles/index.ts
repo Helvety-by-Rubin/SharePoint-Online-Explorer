@@ -1,0 +1,62 @@
+/**
+ * Style exports
+ *
+ * Centralized export point for all style modules.
+ * Import styles from this file to maintain clean imports.
+ */
+
+import * as React from "react";
+
+// Common styles
+export {
+  siteInfoStyles,
+  siteTitleStyles,
+  siteDescriptionStyles,
+  siteUrlStyles,
+  emptyStateStyles,
+  loadingContainerStyles,
+  srOnlyStyles,
+} from "./commonStyles";
+
+// Navbar styles
+export {
+  navbarStyles,
+  navbarInnerStyles,
+  navbarContentStyles,
+} from "./navbarStyles";
+
+// Panel styles
+export {
+  settingsPanelContentStyles,
+  settingsToggleStyles,
+  pivotStyles,
+  pivotItemContentStyles,
+  settingsSectionStyles,
+  settingsSectionHeaderStyles,
+  settingsSectionDescriptionStyles,
+} from "./panelStyles";
+
+// Sites list styles
+export {
+  sitesListContainerStyles,
+  scrollableContainerStyles,
+  siteItemStyles,
+  bottomFadeOverlayStyles,
+  scrollableContainerWrapperStyles,
+  getSiteItemHoverStyles,
+  getSiteItemBackgroundStyles,
+  getSiteUrlStyles,
+  getActionButtonsContainerStyles,
+  searchContainerStyles,
+  separatorContainerStyles,
+} from "./sitesStyles";
+
+/**
+ * Style for highlighted text in search results
+ */
+export const highlightMarkStyle: React.CSSProperties = {
+  backgroundColor: "var(--sp-color-themePrimary)",
+  color: "var(--sp-color-white)",
+  padding: "2px 0",
+  borderRadius: "2px",
+};

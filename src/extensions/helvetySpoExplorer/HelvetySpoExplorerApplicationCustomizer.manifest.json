@@ -1,0 +1,10 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/spfx/client-side-extension-manifest.schema.json",
+  "id": "3f9d14c6-c154-4aaf-bcb9-b1f3c064fd4c",
+  "alias": "HelvetySpoExplorerApplicationCustomizer",
+  "componentType": "Extension",
+  "extensionType": "ApplicationCustomizer",
+  "version": "2.3.0.0",
+  "manifestVersion": 2,
+  "requiresCustomScript": false
+}
