@@ -1,4 +1,4 @@
-# Helvety SPO Explorer
+# SPO Explorer
 
 ![Node.js](https://img.shields.io/badge/Node.js-22%20%7C%2024%20%7C%2026-green)
 ![SPFx](https://img.shields.io/badge/SPFx-1.24.2-blue)
@@ -8,7 +8,7 @@
 ![Heft](https://img.shields.io/badge/Heft-1.3.2-orange)
 ![License](https://img.shields.io/badge/License-AGPL--3.0--or--later-green)
 
-SharePoint Framework (SPFx) extension for browsing, searching, and favoriting SharePoint Online sites across your tenant. The extension displays a "Sites you have access to" button in the top placeholder, which opens a panel with a searchable list of up to 500 SharePoint sites the current user can access.
+SharePoint Framework (SPFx) extension by [Helvety](https://helvety.com) for browsing, searching, and favoriting SharePoint Online sites across your tenant. The extension displays a "Sites you have access to" button in the top placeholder, which opens a panel with a searchable list of up to 500 SharePoint sites the current user can access.
 
 - **100% Free** - Fully free for all users, with no paid tiers and no tenant-based limits.
 - **Privacy First** - All data processing happens client-side. Favorites and settings stay in browser `localStorage`, and the extension only calls the SharePoint Search API for site discovery. See the [Privacy Policy](https://helvety.com/privacy).
