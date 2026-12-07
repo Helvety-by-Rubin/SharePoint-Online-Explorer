@@ -8,6 +8,12 @@
 ![Heft](https://img.shields.io/badge/Heft-1.3.2-orange)
 ![License](https://img.shields.io/badge/License-AGPL--3.0--or--later-green)
 
+SharePoint Framework (SPFx) extension for browsing, searching, and favoriting SharePoint Online sites across your tenant. The extension displays a "Sites you have access to" button in the top placeholder, which opens a panel with a searchable list of up to 500 SharePoint sites the current user can access.
+
+- **100% Free** - Fully free for all users, with no paid tiers and no tenant-based limits.
+- **Privacy First** - All data processing happens client-side. Favorites and settings stay in browser `localStorage`, and the extension only calls the SharePoint Search API for site discovery. See the [Privacy Policy](https://helvety.com/privacy).
+- **Product page:** [helvety.com/store/products/helvety-spo-explorer](https://helvety.com/store/products/helvety-spo-explorer)
+
 ## Screenshots
 
 ### Light Theme
@@ -34,14 +40,6 @@
 
 ![Panel - Dark Theme](https://raw.githubusercontent.com/Helvety-by-Rubin/SharePoint-Online-Explorer/main/public/screenshots/7%20-%20DarkThemePanel.png)
 *Sites panel displaying available sites in dark theme*
-
----
-
-A SharePoint Framework (SPFx) application customizer that provides a navigation bar for exploring and accessing SharePoint sites. The extension displays a "Sites you have access to" button in the top placeholder, which opens a panel with a searchable list of up to 500 SharePoint sites the current user can access.
-
-**100% Free** - Helvety SPO Explorer is now fully free for all users, with no paid tiers and no tenant-based limits.
-
-**Privacy First** - All data processing happens client-side. User preferences (favorites and settings) are stored locally in the browser's localStorage. The extension only calls the SharePoint Search API for site discovery (no additional tracking services). See our [Privacy Policy](https://helvety.com/privacy) for details.
 
 ## Features
 
@@ -87,8 +85,6 @@ The packaged SharePoint solution (`.sppkg`) is published on [GitHub Releases](ht
 
 **Pre-deployment:** Run `npm run predeploy` to run format check, type check, lint, and production build (no test suite).
 
-**Development standards:** See `.cursor/rules/` for after-change checklist (comments, README, legal/static docs), official-docs-first (SPFx, Fluent UI, Heft), and spo-explorer-stack conventions.
-
 ## Troubleshooting
 
 If the extension does not show on some sites:
@@ -127,9 +123,12 @@ This application is built with performance and code quality in mind:
 
 ## Developer
 
-This application is developed and maintained by [Helvety](https://helvety.com), a Swiss company committed to transparency, strong security, and respect for user privacy and data protection.
+Developed and maintained by [Helvety by Rubin](https://helvety.com). Engineered, Designed & Made in Switzerland.
 
-For questions or inquiries, please contact us at [contact@helvety.com](mailto:contact@helvety.com).
+- Product page: [helvety.com/store/products/helvety-spo-explorer](https://helvety.com/store/products/helvety-spo-explorer)
+- Website: [helvety.com](https://helvety.com)
+- Legal: [Privacy Policy](https://helvety.com/privacy) · [Terms of Service](https://helvety.com/terms) · [Impressum](https://helvety.com/impressum)
+- Contact: [contact@helvety.com](mailto:contact@helvety.com)
 
 ## License & Usage
 
