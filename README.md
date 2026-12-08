@@ -12,7 +12,7 @@ SharePoint Framework (SPFx) extension by [Helvety](https://helvety.com) for brow
 
 - **100% Free** - Fully free for all users, with no paid tiers and no tenant-based limits.
 - **Privacy First** - All data processing happens client-side. Favorites and settings stay in browser `localStorage`, and the extension only calls the SharePoint Search API for site discovery. See the [Privacy Policy](https://helvety.com/privacy).
-- **Product page:** [helvety.com/store/products/helvety-spo-explorer](https://helvety.com/store/products/helvety-spo-explorer)
+- **Product page:** [helvety.com/solutions/helvety-spo-explorer](https://helvety.com/solutions/helvety-spo-explorer)
 
 ## Screenshots
 
@@ -125,7 +125,7 @@ This application is built with performance and code quality in mind:
 
 Developed and maintained by [Helvety by Rubin](https://helvety.com). Engineered, Designed & Made in Switzerland.
 
-- Product page: [helvety.com/store/products/helvety-spo-explorer](https://helvety.com/store/products/helvety-spo-explorer)
+- Product page: [helvety.com/solutions/helvety-spo-explorer](https://helvety.com/solutions/helvety-spo-explorer)
 - Website: [helvety.com](https://helvety.com)
 - Legal: [Privacy Policy](https://helvety.com/privacy) · [Terms of Service](https://helvety.com/terms) · [Impressum](https://helvety.com/impressum)
 - Contact: [contact@helvety.com](mailto:contact@helvety.com)
