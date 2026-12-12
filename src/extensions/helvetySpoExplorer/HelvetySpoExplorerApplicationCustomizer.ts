@@ -227,8 +227,7 @@ export default class HelvetySpoExplorerApplicationCustomizer extends BaseApplica
 
   private _applyThemeCssVariables(theme: IReadonlyTheme | undefined): void {
     const semanticColors = theme?.semanticColors as
-      | Record<string, string>
-      | undefined;
+      Record<string, string> | undefined;
 
     const rootStyle = document.documentElement.style;
     rootStyle.setProperty(

@@ -350,8 +350,8 @@ export class SiteService {
   private mapSearchResultsToSites(
     validRows: readonly ISiteSearchResultRow[]
   ): ISite[] {
-    return validRows.map(
-      (row: ISiteSearchResultRow): ISite => this.mapSearchResultToSite(row)
+    return validRows.map((row: ISiteSearchResultRow): ISite =>
+      this.mapSearchResultToSite(row)
     );
   }
 
