@@ -27,7 +27,7 @@
     "predeploy": "npm run quality:check && npm run build"
   },
   "dependencies": {
-    "@fluentui/react": "^8.125.5",
+    "@fluentui/react": "^8.125.11",
     "@microsoft/sp-application-base": "1.24.2",
     "@microsoft/sp-component-base": "1.24.2",
     "@microsoft/sp-core-library": "1.24.2",
@@ -50,7 +50,7 @@
     "eslint": "9.37.0",
     "eslint-config-prettier": "^10.2.0",
     "eslint-plugin-react-hooks": "5.2.0",
-    "prettier": "^3.10.2",
+    "prettier": "^3.10.3",
     "typescript": "~5.8.0"
   },
   "overrides": {
