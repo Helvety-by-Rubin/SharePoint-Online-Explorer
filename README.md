@@ -73,7 +73,7 @@ SharePoint Framework (SPFx) extension by [Helvety](https://helvety.com) for brow
 
 ## Download
 
-The packaged SharePoint solution (`.sppkg`) is published on [GitHub Releases](https://github.com/Helvety-by-Rubin/SharePoint-Online-Explorer/releases/latest). Download `helvety-spo-explorer-2.3.0.1.sppkg` from the latest release and upload it to your tenant App Catalog as described below.
+The packaged SharePoint solution (`.sppkg`) is published on [GitHub Releases](https://github.com/Helvety-by-Rubin/SharePoint-Online-Explorer/releases/latest). Download `helvety-spo-explorer-2.3.0.2.sppkg` from the latest release and upload it to your tenant App Catalog as described below.
 
 ## Deployment
 
@@ -144,6 +144,7 @@ See [LICENSE](./LICENSE) for the full legal text.
 
 | Version | Date             | Comments                    |
 | ------- | ---------------- | --------------------------- |
+| 2.3.0.2 | December 16, 2026 | Dependency maintenance: refresh Prettier and patched transitive build packages; no functional change |
 | 2.3.0.1 | December 12, 2026 | Dependency maintenance: refresh Prettier, css-loader, and eslint-config-prettier within their current majors; no functional change |
 | 2.3.0.0 | December 5, 2026 | Upgrade to SPFx 1.24.2 and React 18.3.1; GitHub home moved to Helvety-by-Rubin/SharePoint-Online-Explorer |
 | 2.2.0.0 | March 15, 2026   | Minor version bump and fresh package rebuild |
