@@ -5,7 +5,7 @@
  */
 
 /** Application version (from config/package-solution.json) */
-export const APP_VERSION = "2.3.0.3";
+export const APP_VERSION = "2.3.0.4";
 
 /** Build date/time in format "DD.MM.YYYY at HH:mm:ss", empty if not injected */
-export const BUILD_DATE = "21.12.2026 at 22:54:13";
+export const BUILD_DATE = "22.12.2026 at 19:30:12";
