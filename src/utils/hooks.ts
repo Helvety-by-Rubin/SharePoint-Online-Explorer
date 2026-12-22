@@ -44,7 +44,8 @@ export function useHoverState(
  *
  * Creates a keyboard event handler that responds to Enter and Space key presses,
  * which are standard keys for activating interactive elements. This improves
- * accessibility by ensuring consistent keyboard navigation behavior.
+ * accessibility by ensuring consistent keyboard navigation behavior. Key presses
+ * that bubble up from nested controls (such as buttons) are left to those controls.
  *
  * @param onActivate - Callback function to execute when Enter or Space is pressed
  * @returns Keyboard event handler function that can be used with onKeyDown
@@ -64,6 +65,9 @@ export function useKeyboardHandler(
 ): (e: React.KeyboardEvent<HTMLElement>) => void {
   return React.useCallback(
     (e: React.KeyboardEvent<HTMLElement>) => {
+      if (e.target !== e.currentTarget) {
+        return;
+      }
       if (e.key === "Enter" || e.key === " ") {
         e.preventDefault();
         onActivate(e);

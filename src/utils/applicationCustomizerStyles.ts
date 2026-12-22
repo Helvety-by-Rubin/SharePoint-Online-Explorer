@@ -16,6 +16,7 @@
  * - Panel positioning and animation overrides
  * - Split button styling
  * - Scrollbar styling for sites list
+ * - Keyboard focus outline for site rows
  * - Refresh button animation
  *
  * @returns CSS string to be injected into document head
@@ -73,6 +74,11 @@ export function getApplicationCustomizerStyles(): string {
     /* Ensure sites list container has pointer events enabled */
     .helvety-spo-sites-panel .helvety-spo-sites-list-container {
       pointer-events: auto !important;
+    }
+    /* Visible keyboard focus on site rows */
+    .helvety-spo-sites-panel .helvety-spo-sites-list-container [role="row"]:focus-visible {
+      outline: 2px solid var(--sp-color-themePrimary, currentColor) !important;
+      outline-offset: -2px;
     }
     /* Refresh button spinning animation */
     @keyframes helvety-spo-refresh-spin {

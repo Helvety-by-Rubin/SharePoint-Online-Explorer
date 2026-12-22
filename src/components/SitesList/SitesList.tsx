@@ -84,6 +84,9 @@ export const SitesList: React.FC<ISitesListProps> = React.memo(
     const [searchText, setSearchText] = React.useState<string>("");
     const scrollableRef = React.useRef<HTMLDivElement>(null);
     const [showBottomFade, setShowBottomFade] = React.useState<boolean>(false);
+    const [focusedSiteId, setFocusedSiteId] = React.useState<
+      string | undefined
+    >(undefined);
 
     // Filter sites based on search text (searches title, description, and URL)
     const filteredSites = React.useMemo((): ISite[] => {
@@ -251,6 +254,77 @@ export const SitesList: React.FC<ISitesListProps> = React.memo(
       [] // Empty dependency array is intentional - this handler doesn't depend on any props or state
     );
 
+    // Exactly one row is reachable with Tab: the last focused one, otherwise the
+    // current site, otherwise the first row. Arrow keys move between rows.
+    const activeSiteId = React.useMemo((): string | undefined => {
+      const isListed = (id: string | undefined): boolean =>
+        id !== undefined &&
+        sortedSites.some((site: ISite): boolean => site.id === id);
+      if (isListed(focusedSiteId)) {
+        return focusedSiteId;
+      }
+      return isListed(selectedSite?.id) ? selectedSite?.id : sortedSites[0]?.id;
+    }, [sortedSites, focusedSiteId, selectedSite]);
+
+    const handleListFocus = React.useCallback(
+      (e: React.FocusEvent<HTMLElement>): void => {
+        const row = (e.target as HTMLElement).closest('[role="row"]');
+        if (row) {
+          setFocusedSiteId(row.id);
+        }
+      },
+      []
+    );
+
+    const handleListKeyDown = React.useCallback(
+      (e: React.KeyboardEvent<HTMLElement>): void => {
+        if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) {
+          return;
+        }
+        const rows = Array.prototype.slice.call(
+          e.currentTarget.querySelectorAll('[role="row"]')
+        ) as HTMLElement[];
+        const current = rows.indexOf(
+          (e.target as HTMLElement).closest('[role="row"]') as HTMLElement
+        );
+        let next: number;
+        switch (e.key) {
+          case "ArrowDown":
+            next = Math.min(current + 1, rows.length - 1);
+            break;
+          case "ArrowUp":
+            next = Math.max(current - 1, 0);
+            break;
+          case "Home":
+            next = 0;
+            break;
+          case "End":
+            next = rows.length - 1;
+            break;
+          default:
+            return;
+        }
+        e.preventDefault();
+        rows[next]?.focus();
+      },
+      []
+    );
+
+    const handleSearchKeyDown = React.useCallback(
+      (e: React.KeyboardEvent<HTMLElement>): void => {
+        if (e.key === "ArrowDown") {
+          const row = scrollableRef.current?.querySelector<HTMLElement>(
+            '[role="row"][tabindex="0"]'
+          );
+          if (row) {
+            e.preventDefault();
+            row.focus();
+          }
+        }
+      },
+      []
+    );
+
     if (error) {
       return (
         <div style={sitesListContainerStyles}>
@@ -345,6 +419,7 @@ export const SitesList: React.FC<ISitesListProps> = React.memo(
               placeholder={UI_MESSAGES.SEARCH_PLACEHOLDER}
               value={searchText}
               onChange={handleSearchChange}
+              onKeyDown={handleSearchKeyDown}
               styles={{
                 root: {
                   marginTop: 0,
@@ -395,14 +470,12 @@ export const SitesList: React.FC<ISitesListProps> = React.memo(
               id="helvety-spo-sites-list-container"
               className="helvety-spo-sites-list-container"
               style={scrollableContainerStyles}
-              role="listbox"
+              role="grid"
               aria-label={`Sites list with ${sortedSites.length} site${sortedSites.length !== 1 ? "s" : ""}`}
               aria-busy={isLoading}
-              aria-live="polite"
-              aria-atomic="false"
-              aria-multiselectable="false"
-              aria-activedescendant={selectedSite?.id}
-              tabIndex={0}
+              aria-rowcount={sortedSites.length}
+              onFocus={handleListFocus}
+              onKeyDown={handleListKeyDown}
             >
               {sortedSites.map((site: ISite, index: number): JSX.Element => {
                 // Defensive check: validate site and index
@@ -429,12 +502,7 @@ export const SitesList: React.FC<ISitesListProps> = React.memo(
                 return (
                   <React.Fragment key={site.id}>
                     {shouldShowSeparator && (
-                      <div
-                        style={separatorContainerStyles}
-                        role="separator"
-                        aria-label="Separator between favorite sites and all sites"
-                        aria-orientation="horizontal"
-                      >
+                      <div style={separatorContainerStyles} aria-hidden="true">
                         <Separator />
                       </div>
                     )}
@@ -448,8 +516,8 @@ export const SitesList: React.FC<ISitesListProps> = React.memo(
                       showFullUrl={showFullUrl}
                       showPartialUrl={showPartialUrl}
                       showDescription={showDescription}
+                      isActive={site.id === activeSiteId}
                       index={index}
-                      totalCount={sortedSites.length}
                     />
                   </React.Fragment>
                 );

@@ -49,10 +49,10 @@ export interface ISiteRowProps {
   showPartialUrl: boolean;
   /** Whether to show site description */
   showDescription: boolean;
-  /** Index of this site in the list (for aria-posinset) */
+  /** Whether this row is the one reachable with the Tab key */
+  isActive: boolean;
+  /** Index of this site in the list (for aria-rowindex) */
   index?: number;
-  /** Total count of sites in the list (for aria-setsize) */
-  totalCount?: number;
 }
 
 /**
@@ -62,7 +62,7 @@ export interface ISiteRowProps {
  * - Site title, description, and URL (based on settings)
  * - Favorite toggle button
  * - Open in new tab button
- * - Hover effects and keyboard navigation
+ * - Hover effects and keyboard activation (arrow keys are handled by SitesList)
  *
  * The component is memoized for performance optimization.
  *
@@ -79,6 +79,7 @@ export interface ISiteRowProps {
  *   showFullUrl={true}
  *   showPartialUrl={false}
  *   showDescription={true}
+ *   isActive={false}
  * />
  * ```
  */
@@ -93,8 +94,8 @@ export const SiteRow: React.FC<ISiteRowProps> = React.memo(
     showFullUrl,
     showPartialUrl,
     showDescription,
+    isActive,
     index,
-    totalCount,
   }) => {
     // Memoize site URL lowercase to avoid repeated calculations
     const siteUrlLower: string = useSiteUrlLower(site.url);
@@ -121,13 +122,20 @@ export const SiteRow: React.FC<ISiteRowProps> = React.memo(
 
     const handleKeyDown = useKeyboardHandler(handleSiteClick);
 
-    const handleOpenInNewTabClick = React.useCallback((): void => {
-      if (site.url) {
-        // Security: Use noopener,noreferrer to prevent the new page from
-        // accessing the opener's window object or referrer information
-        window.open(site.url, "_blank", "noopener,noreferrer");
-      }
-    }, [site.url]);
+    const handleOpenInNewTabClick = React.useCallback(
+      (e: React.MouseEvent<HTMLElement>): void => {
+        // Keep the click from also opening the site through the row
+        e.stopPropagation();
+        if (site.url) {
+          // Security: Use noopener,noreferrer to prevent the new page from
+          // accessing the opener's window object or referrer information
+          window.open(site.url, "_blank", "noopener,noreferrer");
+        }
+      },
+      [site.url]
+    );
+
+    const buttonTabIndex: number = isActive ? 0 : -1;
 
     // Build comprehensive aria-label for better screen reader support
     const ariaLabelParts: string[] = [`Site: ${site.title}`];
@@ -150,19 +158,18 @@ export const SiteRow: React.FC<ISiteRowProps> = React.memo(
           alignItems: "center",
           ...getSiteItemHoverStyles(isHovered),
         }}
-        role="option"
+        role="row"
         id={site.id}
         aria-label={ariaLabel}
         aria-selected={isSelected}
-        aria-posinset={index !== undefined ? index + 1 : undefined}
-        aria-setsize={totalCount !== undefined ? totalCount : undefined}
+        aria-rowindex={index !== undefined ? index + 1 : undefined}
         onClick={handleSiteClick}
         onKeyDown={handleKeyDown}
         onMouseEnter={handleMouseEnter}
         onMouseLeave={handleMouseLeave}
-        tabIndex={isSelected ? 0 : -1}
+        tabIndex={isActive ? 0 : -1}
       >
-        <div style={siteInfoStyles}>
+        <div role="gridcell" style={siteInfoStyles}>
           <div style={siteTitleStyles}>{highlightText(site.title)}</div>
           {showDescription && site.description && site.description.trim() && (
             <div style={siteDescriptionStyles}>
@@ -201,13 +208,14 @@ export const SiteRow: React.FC<ISiteRowProps> = React.memo(
           })()}
         </div>
 
-        <div style={getActionButtonsContainerStyles(isHovered)}>
+        <div role="gridcell" style={getActionButtonsContainerStyles(isHovered)}>
           {onToggleFavorite && (
             <IconButton
               iconProps={{
                 iconName: isFavorite ? "FavoriteStarFill" : "FavoriteStar",
               }}
               onClick={handleFavoriteClick}
+              tabIndex={buttonTabIndex}
               ariaLabel={
                 isFavorite
                   ? `${UI_MESSAGES.REMOVE_FROM_FAVORITES} ${site.title}`
@@ -223,6 +231,7 @@ export const SiteRow: React.FC<ISiteRowProps> = React.memo(
           <IconButton
             iconProps={{ iconName: "OpenInNewWindow" }}
             onClick={handleOpenInNewTabClick}
+            tabIndex={buttonTabIndex}
             ariaLabel={`${UI_MESSAGES.OPEN_IN_NEW_TAB} ${site.title}`}
             title={UI_MESSAGES.OPEN_IN_NEW_TAB}
           />
@@ -253,8 +262,8 @@ export const SiteRow: React.FC<ISiteRowProps> = React.memo(
       prevProps.showFullUrl !== nextProps.showFullUrl ||
       prevProps.showPartialUrl !== nextProps.showPartialUrl ||
       prevProps.showDescription !== nextProps.showDescription ||
-      prevProps.index !== nextProps.index ||
-      prevProps.totalCount !== nextProps.totalCount
+      prevProps.isActive !== nextProps.isActive ||
+      prevProps.index !== nextProps.index
     ) {
       return false;
     }
