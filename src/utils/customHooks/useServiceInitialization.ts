@@ -122,14 +122,16 @@ export function useServiceInitialization<TService>(
 
   // Store callbacks in refs to prevent infinite loops
   // Refs allow us to always use the latest callback versions without triggering re-runs
+  const createServiceRef = React.useRef(createService);
   const onInitializedRef = React.useRef(onInitialized);
   const onInitializationFailedRef = React.useRef(onInitializationFailed);
 
   // Update refs when callbacks change (doesn't trigger re-renders)
   React.useEffect((): void => {
+    createServiceRef.current = createService;
     onInitializedRef.current = onInitialized;
     onInitializationFailedRef.current = onInitializationFailed;
-  }, [onInitialized, onInitializationFailed]);
+  }, [createService, onInitialized, onInitializationFailed]);
 
   // Normalize user ID once
   const normalizedUserId: string = React.useMemo((): string => {
@@ -137,13 +139,13 @@ export function useServiceInitialization<TService>(
   }, [userId]);
 
   // Initialize service
-  // Only re-run when normalizedUserId, createService, logSource, or serviceName changes
+  // Only re-run when normalizedUserId, logSource, or serviceName changes
   // Callbacks are accessed via refs to avoid infinite loops
   React.useEffect((): void => {
     // Use safe execution for service initialization
     safeExecuteSync(
       (): void => {
-        serviceRef.current = createService(normalizedUserId);
+        serviceRef.current = createServiceRef.current(normalizedUserId);
 
         // Call onInitialized callback if provided (using ref to get latest version)
         if (onInitializedRef.current && serviceRef.current) {
@@ -166,7 +168,7 @@ export function useServiceInitialization<TService>(
     if (!serviceRef.current && onInitializationFailedRef.current) {
       onInitializationFailedRef.current();
     }
-  }, [normalizedUserId, createService, logSource, serviceName]);
+  }, [normalizedUserId, logSource, serviceName]);
 
   return {
     serviceRef,
