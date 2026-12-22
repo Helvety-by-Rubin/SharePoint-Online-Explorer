@@ -1,4 +1,4 @@
-import { STORAGE_KEYS, STORAGE_SCHEMA, STORAGE_TTL } from "../utils/constants";
+import { STORAGE_KEYS, STORAGE_SCHEMA } from "../utils/constants";
 import { validateAndNormalizeUrl } from "../utils/urlUtils";
 import {
   getStorageItem,
@@ -115,10 +115,6 @@ export class FavoriteService {
     const storedValue = getStorageItem<unknown>(key);
 
     if (this.isStoredFavoritesRecord(storedValue)) {
-      if (Date.now() - storedValue.updatedAt > STORAGE_TTL.FAVORITES_MS) {
-        removeStorageItem(key);
-        return [];
-      }
       if (!isValidStringArray(storedValue.data)) {
         return [];
       }

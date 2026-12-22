@@ -2,7 +2,6 @@ import {
   STORAGE_KEYS,
   DEFAULT_SETTINGS,
   STORAGE_SCHEMA,
-  STORAGE_TTL,
 } from "../utils/constants";
 import {
   getStorageItem,
@@ -138,10 +137,6 @@ export class SettingsService {
     const storedValue = getStorageItem<unknown>(key);
 
     if (this.isStoredSettingsRecord(storedValue)) {
-      if (Date.now() - storedValue.updatedAt > STORAGE_TTL.SETTINGS_MS) {
-        removeStorageItem(key);
-        return { ...DEFAULT_SETTINGS };
-      }
       if (isValidUserSettings(storedValue.data)) {
         return { ...DEFAULT_SETTINGS, ...storedValue.data };
       }

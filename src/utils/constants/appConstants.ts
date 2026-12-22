@@ -22,14 +22,6 @@ export const STORAGE_SCHEMA = {
 } as const;
 
 /**
- * Optional TTL policy for client-side storage records
- */
-export const STORAGE_TTL = {
-  SETTINGS_MS: 180 * 24 * 60 * 60 * 1000, // 180 days
-  FAVORITES_MS: 180 * 24 * 60 * 60 * 1000, // 180 days
-} as const;
-
-/**
  * Cache configuration
  */
 export const CACHE_CONFIG = {
