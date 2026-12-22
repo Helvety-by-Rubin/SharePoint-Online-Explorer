@@ -102,10 +102,6 @@ interface ISearchApiResponse {
  *
  * // Cache management
  * siteService.clearCache(); // Force fresh data on next getSites() call
- *
- * // Navigation
- * siteService.navigateToSite('https://contoso.sharepoint.com/sites/mysite', true);
- * // Opens site in new tab
  * ```
  */
 export class SiteService {

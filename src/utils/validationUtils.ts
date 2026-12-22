@@ -13,43 +13,6 @@ import { ISite, SiteId, WebId } from "../types/Site";
 import { IUserSettings } from "../services/SettingsService";
 
 /**
- * Validates if a string is a valid URL
- *
- * Checks if the provided string is a valid URL format. This is a basic validation
- * that ensures the URL has a proper protocol and format. Supports both absolute
- * URLs (http/https) and relative URLs (starting with /).
- *
- * @param url - The URL string to validate
- * @returns true if the URL appears valid, false otherwise
- *
- * @example
- * ```typescript
- * isValidUrl('https://contoso.sharepoint.com'); // Returns: true
- * isValidUrl('/sites/mysite'); // Returns: true
- * isValidUrl('invalid-url'); // Returns: false
- * ```
- */
-export function isValidUrl(url: string): boolean {
-  // Consistent validation pattern: early return for invalid input
-  if (!url || typeof url !== "string" || url.trim().length === 0) {
-    return false;
-  }
-
-  try {
-    const urlObj = new URL(url);
-    // Check for valid protocol (http, https, or relative URLs starting with /)
-    return (
-      urlObj.protocol === "http:" ||
-      urlObj.protocol === "https:" ||
-      url.startsWith("/")
-    );
-  } catch {
-    // If URL parsing fails, check if it's a relative URL
-    return url.startsWith("/");
-  }
-}
-
-/**
  * Validates if a value is a non-empty string
  *
  * Checks that the value is a string type and contains non-whitespace content.
@@ -66,27 +29,6 @@ export function isValidUrl(url: string): boolean {
  */
 export function isNonEmptyString(value: unknown): value is string {
   return typeof value === "string" && value.trim().length > 0;
-}
-
-/**
- * Validates if a value is a non-empty string (without trimming)
- *
- * Checks that the value is a string type and has length > 0.
- * Unlike isNonEmptyString, this does not trim whitespace.
- *
- * @param value - The value to validate
- * @returns true if the value is a non-empty string, false otherwise
- *
- * @example
- * ```typescript
- * isNonEmptyStringUntrimmed('hello'); // Returns: true
- * isNonEmptyStringUntrimmed('  '); // Returns: true (whitespace is considered non-empty)
- * isNonEmptyStringUntrimmed(''); // Returns: false
- * isNonEmptyStringUntrimmed(null); // Returns: false
- * ```
- */
-export function isNonEmptyStringUntrimmed(value: unknown): value is string {
-  return typeof value === "string" && value.length > 0;
 }
 
 /**
@@ -202,104 +144,6 @@ export function isValidUserId(userId: unknown): userId is string {
 }
 
 /**
- * Generic property validator that checks if a property exists and matches a validation function
- *
- * This is a reusable helper for validating object properties with custom validation logic.
- *
- * @param obj - The object to check
- * @param property - The property name to check
- * @param validator - Function that validates the property value
- * @returns true if the property exists and passes validation, false otherwise
- *
- * @example
- * ```typescript
- * const obj = { name: 'John', age: 30 };
- * validateProperty(obj, 'name', (v) => typeof v === 'string' && v.length > 0); // Returns: true
- * validateProperty(obj, 'age', (v) => typeof v === 'number' && v > 0); // Returns: true
- * ```
- */
-export function validateProperty<T>(
-  obj: unknown,
-  property: string,
-  validator: (value: unknown) => value is T
-): obj is Record<string, unknown> & { [K in typeof property]: T } {
-  if (!obj || typeof obj !== "object" || obj === null) {
-    return false;
-  }
-
-  if (!isNonEmptyString(property)) {
-    return false;
-  }
-
-  const objRecord = obj as Record<string, unknown>;
-
-  if (!(property in objRecord)) {
-    return false;
-  }
-
-  return validator(objRecord[property]);
-}
-
-/**
- * Validates if an object has a specific property with a specific type
- *
- * Type-safe property validation that checks both existence and type.
- *
- * @param obj - The object to check
- * @param property - The property name to check
- * @param expectedType - The expected type ('string', 'number', 'boolean', 'object', 'array')
- * @returns true if the property exists and has the expected type, false otherwise
- *
- * @example
- * ```typescript
- * const obj = { name: 'John', age: 30 };
- * hasPropertyOfType(obj, 'name', 'string'); // Returns: true
- * hasPropertyOfType(obj, 'age', 'string'); // Returns: false
- * ```
- */
-export function hasPropertyOfType(
-  obj: unknown,
-  property: string,
-  expectedType: "string" | "number" | "boolean" | "object" | "array"
-): boolean {
-  // Consistent validation pattern: early return for invalid input
-  if (!obj || typeof obj !== "object" || obj === null) {
-    return false;
-  }
-
-  // Consistent validation pattern: early return if property doesn't exist
-  if (!isNonEmptyString(property)) {
-    return false;
-  }
-
-  const objRecord = obj as Record<string, unknown>;
-
-  if (!(property in objRecord)) {
-    return false;
-  }
-
-  const value = objRecord[property];
-
-  // Consistent validation pattern: type checking with switch statement
-  switch (expectedType) {
-    case "string":
-      return typeof value === "string";
-    case "number":
-      return typeof value === "number" && Number.isFinite(value);
-    case "boolean":
-      return typeof value === "boolean";
-    case "object":
-      return (
-        typeof value === "object" && value !== null && !Array.isArray(value)
-      );
-    case "array":
-      return Array.isArray(value);
-    default:
-      return false;
-  }
-}
-
-/**
  * Validates if a value is a plain object (not null, not array, not Date, etc.)
  *
  * @param value - The value to validate
@@ -338,52 +182,6 @@ export function isPlainObject(
   // Check if constructor is Object (plain object)
   const proto = Object.getPrototypeOf(value);
   return proto === null || proto === Object.prototype;
-}
-
-/**
- * Validates if a value is a non-empty array
- *
- * @param value - The value to validate
- * @returns true if the value is a non-empty array, false otherwise
- *
- * @example
- * ```typescript
- * isNonEmptyArray([1, 2, 3]); // Returns: true
- * isNonEmptyArray([]); // Returns: false
- * isNonEmptyArray(null); // Returns: false
- * ```
- */
-export function isNonEmptyArray<T>(value: unknown): value is T[] {
-  return Array.isArray(value) && value.length > 0;
-}
-
-/**
- * Validates if an array index is within bounds
- *
- * @param array - The array to check
- * @param index - The index to validate
- * @returns true if the index is valid for the array, false otherwise
- *
- * @example
- * ```typescript
- * const arr = [1, 2, 3];
- * isValidArrayIndex(arr, 0); // Returns: true
- * isValidArrayIndex(arr, 3); // Returns: false
- * isValidArrayIndex(arr, -1); // Returns: false
- * ```
- */
-export function isValidArrayIndex<T>(
-  array: readonly T[],
-  index: number
-): boolean {
-  return (
-    Array.isArray(array) &&
-    typeof index === "number" &&
-    Number.isFinite(index) &&
-    Number.isInteger(index) &&
-    index >= 0 &&
-    index < array.length
-  );
 }
 
 /**
@@ -441,37 +239,6 @@ export function isValidStringArray(value: unknown): value is string[] {
 
   // Consistent validation pattern: check all elements match expected type
   return value.every((item: unknown): boolean => typeof item === "string");
-}
-
-/**
- * Validates if a value is a valid Set of strings
- *
- * @param value - The value to validate
- * @returns true if the value is a Set containing only strings, false otherwise
- *
- * @example
- * ```typescript
- * isValidStringSet(new Set(['a', 'b'])); // Returns: true
- * isValidStringSet(new Set([1, 2])); // Returns: false
- * isValidStringSet(new Set()); // Returns: true (empty Set is valid)
- * ```
- */
-export function isValidStringSet(value: unknown): value is Set<string> {
-  if (!(value instanceof Set)) {
-    return false;
-  }
-
-  // Check all values in Set are strings
-  // Use Array.from for ES5 compatibility (SPFx targets ES5)
-  const setArray = Array.from(value);
-  for (let i = 0; i < setArray.length; i++) {
-    const item = setArray[i];
-    if (typeof item !== "string") {
-      return false;
-    }
-  }
-
-  return true;
 }
 
 /**

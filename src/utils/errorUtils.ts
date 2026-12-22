@@ -1,5 +1,4 @@
 import { Log } from "@microsoft/sp-core-library";
-import { ISPApiError } from "../types/Site";
 import { ApiError, PermissionError, ValidationError } from "./errors";
 export { AppError, ApiError, PermissionError, ValidationError } from "./errors";
 
@@ -283,87 +282,6 @@ export function isValidationError(error: unknown): error is ValidationError {
 
   // Must have either validation properties or matching name
   return hasValidationProperties || hasValidationName;
-}
-
-/**
- * Type guard to check if an object matches the SharePoint API error structure
- *
- * Performs runtime validation to ensure the object has the expected structure
- * before type narrowing. This prevents runtime errors when accessing nested properties.
- *
- * Edge cases handled:
- * - null/undefined values
- * - Primitive types
- * - Objects missing required nested properties
- * - Arrays (which are objects but not error structures)
- *
- * @param obj - The object to check
- * @returns true if the object matches ISPApiError structure, false otherwise
- *
- * @example
- * ```typescript
- * const response = await fetch(url);
- * const data = await response.json();
- * if (isSPApiError(data)) {
- *   // TypeScript knows data is ISPApiError
- *   const errorMessage = data.error.message.value;
- *   logError('ApiService', new Error(errorMessage), 'SharePoint API error');
- * }
- * ```
- */
-export function isSPApiError(obj: unknown): obj is ISPApiError {
-  // Early return: handle null/undefined
-  if (obj === null || obj === undefined) {
-    return false;
-  }
-
-  // Early return: must be an object (not primitive)
-  if (typeof obj !== "object") {
-    return false;
-  }
-
-  // Early return: must not be an array
-  if (Array.isArray(obj)) {
-    return false;
-  }
-
-  // Type-safe property access with runtime validation
-  const apiError = obj as Record<string, unknown>;
-
-  // Validate error property exists and is an object
-  if (!("error" in apiError)) {
-    return false;
-  }
-
-  const errorValue: unknown = apiError.error;
-  if (typeof errorValue !== "object" || errorValue === null) {
-    return false;
-  }
-
-  const errorObj = errorValue as Record<string, unknown>;
-
-  // Validate message property exists and is an object
-  if (!("message" in errorObj)) {
-    return false;
-  }
-
-  const messageValue: unknown = errorObj.message;
-  if (typeof messageValue !== "object" || messageValue === null) {
-    return false;
-  }
-
-  const messageObj = messageValue as Record<string, unknown>;
-
-  // Validate value property exists and is a non-empty string
-  // Additional validation: ensure value is actually a string and not just truthy
-  if (!("value" in messageObj)) {
-    return false;
-  }
-
-  const value: unknown = messageObj.value;
-  return (
-    typeof value === "string" && value.length > 0 && value.trim().length > 0
-  );
 }
 
 /**
@@ -769,45 +687,4 @@ export function categorizeError(error: unknown): ErrorCategory {
 
   // Default: unknown error type
   return ErrorCategory.UNKNOWN;
-}
-
-/**
- * Parses an error response from SharePoint API
- *
- * Attempts to parse the error text as JSON and extract the error message.
- * Falls back to a default error message if parsing fails.
- *
- * @param errorText - The error response text from the API
- * @param defaultMessage - Default error message to use if parsing fails
- * @param source - The source/component name for logging (optional)
- * @returns The parsed error message or default message
- *
- * @example
- * ```typescript
- * const errorMessage = parseApiError(errorText, 'Failed to fetch data', 'SiteService');
- * throw new Error(errorMessage);
- * ```
- */
-export function parseApiError(
-  errorText: string,
-  defaultMessage: string,
-  source?: string
-): string {
-  let errorMessage: string = defaultMessage;
-  try {
-    const parsed: unknown = JSON.parse(errorText);
-    if (isSPApiError(parsed)) {
-      errorMessage = parsed.error?.message?.value ?? defaultMessage;
-    }
-  } catch (parseError: unknown) {
-    // If parsing fails, use default message
-    if (source) {
-      logWarning(
-        source,
-        extractErrorMessage(parseError),
-        "Failed to parse error response"
-      );
-    }
-  }
-  return errorMessage;
 }

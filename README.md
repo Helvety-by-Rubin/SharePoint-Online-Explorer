@@ -4,11 +4,11 @@
 ![SPFx](https://img.shields.io/badge/SPFx-1.24.2-blue)
 ![React](https://img.shields.io/badge/React-18.3.1-blue)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.8-blue)
-![Fluent UI](https://img.shields.io/badge/Fluent%20UI-8.125.5-purple)
+![Fluent UI](https://img.shields.io/badge/Fluent%20UI-8.125.11-purple)
 ![Heft](https://img.shields.io/badge/Heft-1.3.2-orange)
 ![License](https://img.shields.io/badge/License-AGPL--3.0--or--later-green)
 
-SharePoint Framework (SPFx) extension by [Helvety](https://helvety.com) for browsing, searching, and favoriting SharePoint Online sites across your tenant. The extension displays a "Sites you have access to" button in the top placeholder, which opens a panel with a searchable list of up to 500 SharePoint sites the current user can access.
+SharePoint Framework (SPFx) extension by [Helvety](https://helvety.com) for browsing, searching, and favoriting SharePoint Online sites across your tenant. The extension displays a "Sites available to you" button in the top placeholder, which opens a panel with a searchable list of up to 500 SharePoint sites the current user can access.
 
 - **100% Free** - Fully free for all users, with no paid tiers and no tenant-based limits.
 - **Privacy First** - All data processing happens client-side. Favorites and settings stay in browser `localStorage`, and the extension only calls the SharePoint Search API for site discovery. See the [Privacy Policy](https://helvety.com/privacy).
@@ -55,7 +55,7 @@ SharePoint Framework (SPFx) extension by [Helvety](https://helvety.com) for brow
 - **About Tab** - App description (including permission-context note), contact (contact@helvety.com), links, version and build date
 - **SharePoint Search API** - Uses SharePoint Search API to fetch up to 500 sites the user has access to (no additional permissions required)
 - **Performance Optimized** - 5-minute caching, React.memo optimizations, and efficient rendering
-- **Accessibility** - Full keyboard navigation support, ARIA labels, and screen reader support
+- **Accessibility** - Keyboard-operable controls, ARIA labels, and screen reader support
 - **Theme Aware** - Automatically adapts to SharePoint light/dark themes
 - **Error Handling** - Comprehensive error handling with user-friendly messages
 
@@ -63,7 +63,7 @@ SharePoint Framework (SPFx) extension by [Helvety](https://helvety.com) for brow
 
 1. **Deployment** - Upload the `.sppkg` to your **tenant** App Catalog and enable the app
 2. **Add to all sites** - When prompted, select **"Enable this app and add it to all sites"** so the extension appears on every site in your tenant automatically (no per-site installation needed)
-3. **Usage** - On any SharePoint site, click the "Sites you have access to" button in the top navigation bar
+3. **Usage** - On any SharePoint site, click the "Sites available to you" button in the top navigation bar
 4. **Explore** - Browse, search, and favorite sites from the panel
 5. **Customize** - Adjust display preferences in the Settings tab, or view app info in the About tab
 
@@ -81,7 +81,7 @@ The packaged SharePoint solution (`.sppkg`) is published on [GitHub Releases](ht
 - **Updates:** When deploying a newer package version, you can leave "Add to all sites" **unchecked** to avoid duplicate entries in Tenant Wide Extensions; the existing registration will continue to use the updated assets. If you see duplicate entries, remove them from the App Catalog → Site contents → **Tenant Wide Extensions** list.
 - **Verification:** In the App Catalog site, go to Site contents → **Tenant Wide Extensions** to confirm an entry for "HelvetySpoExplorer" exists.
 
-**App Catalog listing:** Title, icon, description, and screenshots in the App Catalog come from `config/package-solution.json` and assets in `sharepoint/assets/` (e.g. `appicon.png` 96×96, `screenshot1.png`–`screenshot5.png`). Place or replace `appicon.png` in `sharepoint/assets/` as needed. After uploading the `.sppkg`, set **Support URL** (and **Publisher** if it is still blank) once in the app’s details in the App Catalog UI—these are not in the manifest.
+**App Catalog listing:** Title, icon, description, and screenshots in the App Catalog come from `config/package-solution.json` and assets in `sharepoint/assets/` (currently the icon `appicon-96.png`, 96×96; no screenshots are set). After uploading the `.sppkg`, set **Support URL** (and **Publisher** if it is still blank) once in the app’s details in the App Catalog UI—these are not in the manifest.
 
 **Pre-deployment:** Run `npm run predeploy` to run format check, type check, lint, and production build (no test suite).
 
@@ -102,7 +102,7 @@ This project is built with modern web technologies:
 - **SharePoint Framework 1.24.2** - Microsoft's framework for building SharePoint extensions
 - **React 18.3.1** - UI library
 - **TypeScript 5.8** - Type-safe JavaScript
-- **Fluent UI 8.125.5** - Microsoft's design system (formerly Office UI Fabric)
+- **Fluent UI 8.125.11** - Microsoft's design system (formerly Office UI Fabric)
 - **Heft 1.3.2** - Build system from Rush Stack
 - **SharePoint Search API** - For site discovery and data fetching
 
@@ -118,7 +118,7 @@ This application is built with performance and code quality in mind:
 - **Caching Strategy** - 5-minute in-memory cache for site data to reduce API calls
 - **SharePoint Search Integration** - Uses SharePoint Search API for reliable and consistent site discovery across tenants
 - **Code Organization** - Modular architecture with extracted utilities, shared service patterns, and reusable components
-- **Accessibility** - Full keyboard navigation, ARIA labels, and screen reader support
+- **Accessibility** - Keyboard-operable controls, ARIA labels, and screen reader support
 - **Code Quality** - Reduced duplication, simplified complex functions, improved type safety, and consistent patterns
 
 ## Developer
@@ -132,7 +132,7 @@ Developed and maintained by [Helvety by Rubin](https://helvety.com). Engineered,
 
 ## License & Usage
 
-Helvety SPO Explorer is open source and released under the GNU Affero General Public License version 3 or later (AGPL-3.0-or-later).
+SPO Explorer is open source and released under the GNU Affero General Public License version 3 or later (AGPL-3.0-or-later).
 
 You may use, study, modify, and redistribute this software under AGPL-3.0-or-later. If you distribute a modified version (or offer one as a network service), you must provide the corresponding source under the same license.
 

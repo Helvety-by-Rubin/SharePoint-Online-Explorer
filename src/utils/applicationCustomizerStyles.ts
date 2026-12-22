@@ -74,42 +74,6 @@ export function getApplicationCustomizerStyles(): string {
     .helvety-spo-sites-panel .helvety-spo-sites-list-container {
       pointer-events: auto !important;
     }
-    /* Ensure sites list shows scrollbars */
-    /* List markup creates an outer and inner scrolling container - target both reliably */
-    .helvety-spo-sites-panel .helvety-spo-sites-list-container [role="list"] {
-      pointer-events: auto !important;
-    }
-    /* Target outer scrolling container (has height) */
-    .helvety-spo-sites-panel .helvety-spo-sites-list-container [role="list"] > div {
-      pointer-events: auto !important;
-      overflow-y: auto !important;
-      overflow-x: hidden !important;
-    }
-    /* Ensure all rows have pointer events */
-    .helvety-spo-sites-panel .helvety-spo-sites-list-container [role="row"] {
-      pointer-events: auto !important;
-    }
-    /* Ensure scrollbar is visible and styled */
-    .helvety-spo-sites-panel .helvety-spo-sites-list-container [role="list"] > div::-webkit-scrollbar {
-      width: 12px;
-      display: block;
-    }
-    .helvety-spo-sites-panel .helvety-spo-sites-list-container [role="list"] > div::-webkit-scrollbar-track {
-      background: var(--helvety-scrollbar-track, rgba(0, 0, 0, 0.05));
-    }
-    .helvety-spo-sites-panel .helvety-spo-sites-list-container [role="list"] > div::-webkit-scrollbar-thumb {
-      background: var(--helvety-scrollbar-thumb, rgba(0, 0, 0, 0.2));
-      border-radius: 6px;
-    }
-    .helvety-spo-sites-panel .helvety-spo-sites-list-container [role="list"] > div::-webkit-scrollbar-thumb:hover {
-      background: var(--helvety-scrollbar-thumb-hover, rgba(0, 0, 0, 0.3));
-    }
-    /* For Firefox */
-    .helvety-spo-sites-panel .helvety-spo-sites-list-container [role="list"] > div {
-      scrollbar-width: thin;
-      scrollbar-color: var(--helvety-scrollbar-thumb, rgba(0, 0, 0, 0.2))
-        var(--helvety-scrollbar-track, rgba(0, 0, 0, 0.05));
-    }
     /* Refresh button spinning animation */
     @keyframes helvety-spo-refresh-spin {
       from {

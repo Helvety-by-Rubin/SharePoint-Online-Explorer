@@ -238,18 +238,6 @@ export default class HelvetySpoExplorerApplicationCustomizer extends BaseApplica
       "--helvety-sites-row-hover",
       semanticColors?.bodyBackgroundChecked ?? "rgba(128, 128, 128, 0.12)"
     );
-    rootStyle.setProperty(
-      "--helvety-scrollbar-track",
-      semanticColors?.bodyBackground ?? "rgba(0, 0, 0, 0.05)"
-    );
-    rootStyle.setProperty(
-      "--helvety-scrollbar-thumb",
-      semanticColors?.inputBorder ?? "rgba(0, 0, 0, 0.2)"
-    );
-    rootStyle.setProperty(
-      "--helvety-scrollbar-thumb-hover",
-      semanticColors?.inputBorderHovered ?? "rgba(0, 0, 0, 0.3)"
-    );
   }
 
   private _unmountReactRoot(): void {

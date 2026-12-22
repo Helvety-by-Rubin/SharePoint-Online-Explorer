@@ -8,8 +8,6 @@
  * SharePoint provides these variables based on the current theme context
  */
 export const CSS_VARIABLES = {
-  NEUTRAL_1: "var(--sp-color-neutral-1)",
-  NEUTRAL_2: "var(--sp-color-neutral-2)",
   NEUTRAL_5: "var(--sp-color-neutral-5)",
   NEUTRAL_6: "var(--sp-color-neutral-6)",
   NEUTRAL_10: "var(--sp-color-neutral-10)",
@@ -18,13 +16,8 @@ export const CSS_VARIABLES = {
   NEUTRAL_SECONDARY: "var(--sp-color-neutralForeground2)",
   NEUTRAL_TERTIARY: "var(--sp-color-neutralForeground3)",
   BACKGROUND: "var(--sp-color-neutralBackground1)",
-  BACKGROUND_HOVER: "var(--sp-color-neutralBackground2)",
   // Enhanced hover states for better visibility
-  BACKGROUND_HOVER_STRONG: "var(--sp-color-neutralBackground3)",
-  BORDER_HOVER: "var(--sp-color-neutral-3)",
-  ACTION_BUTTON_HOVER: "var(--sp-color-neutralBackground3)",
   // Lighter background for banners and callouts
-  NEUTRAL_LIGHTER: "var(--sp-color-neutralBackground2)",
 } as const;
 
 /**
@@ -99,7 +92,6 @@ export const SPACING = {
   SR_ONLY_SIZE: "1px",
   SR_ONLY_MARGIN: "-1px",
   /** Divider height */
-  DIVIDER_HEIGHT: "1px",
   /** Letter spacing for headers */
   LETTER_SPACING_HEADER: "0.5px",
 } as const;

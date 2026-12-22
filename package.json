@@ -20,7 +20,6 @@
     "test": "npm run type-check",
     "type-check": "tsc --noEmit",
     "deps:audit": "npm audit --omit=dev",
-    "deps:audit:prod": "npm audit --omit=dev",
     "deps:audit:full": "npm audit --all",
     "deps:outdated": "npm outdated",
     "quality:check": "npm run format:check && npm run type-check && npm run lint",
@@ -60,8 +59,5 @@
     "uuid": ">=11.1.1",
     "websocket-driver": "^0.8.3",
     "parse5": "^8.1.1"
-  },
-  "resolutions": {
-    "@types/react": "18.2.79"
   }
 }

@@ -46,16 +46,3 @@ export interface ISiteSearchResultRow {
   /** Array of key-value pairs representing the search result properties */
   Cells: readonly ISearchResultCell[];
 }
-
-/**
- * Error response from SharePoint API
- */
-export interface ISPApiError {
-  error: {
-    code: string;
-    message: {
-      lang: string;
-      value: string;
-    };
-  };
-}

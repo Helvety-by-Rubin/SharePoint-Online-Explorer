@@ -392,10 +392,11 @@ export const SitesList: React.FC<ISitesListProps> = React.memo(
           <div style={scrollableContainerWrapperStyles}>
             <div
               ref={scrollableRef}
+              id="helvety-spo-sites-list-container"
               className="helvety-spo-sites-list-container"
               style={scrollableContainerStyles}
               role="listbox"
-              aria-label={`Sites list with ${sortedSites.length} site${sortedSites.length !== 1 ? "s" : ""}. Use arrow keys to navigate, Enter to select, Space to toggle favorite.`}
+              aria-label={`Sites list with ${sortedSites.length} site${sortedSites.length !== 1 ? "s" : ""}`}
               aria-busy={isLoading}
               aria-live="polite"
               aria-atomic="false"
