@@ -16,6 +16,8 @@ SharePoint Framework (SPFx) extension by [Helvety](https://helvety.com) for brow
 
 ## Screenshots
 
+The screenshots show sample sites.
+
 ### Light Theme
 
 ![SplitButton - Light Theme](https://raw.githubusercontent.com/Helvety-by-Rubin/SharePoint-Online-Explorer/main/public/screenshots/1%20-%20SplitButton.png)
@@ -55,7 +57,7 @@ SharePoint Framework (SPFx) extension by [Helvety](https://helvety.com) for brow
 - **About Tab** - App description (including permission-context note), contact (contact@helvety.com), links, version and build date
 - **SharePoint Search API** - Uses SharePoint Search API to fetch up to 500 sites the user has access to (no additional permissions required)
 - **Performance Optimized** - 5-minute caching, React.memo optimizations, and efficient rendering
-- **Accessibility** - Keyboard-operable controls, ARIA labels, and screen reader support
+- **Accessibility** - Full keyboard use (arrow keys, Home, and End move through the sites, Enter opens one, Tab reaches its buttons), ARIA labels, and screen reader support
 - **Theme Aware** - Automatically adapts to SharePoint light/dark themes
 - **Error Handling** - Comprehensive error handling with user-friendly messages
 
@@ -73,7 +75,7 @@ SharePoint Framework (SPFx) extension by [Helvety](https://helvety.com) for brow
 
 ## Download
 
-The packaged SharePoint solution (`.sppkg`) is published on [GitHub Releases](https://github.com/Helvety-by-Rubin/SharePoint-Online-Explorer/releases/latest). Download `helvety-spo-explorer-2.3.0.5.sppkg` from the latest release and upload it to your tenant App Catalog as described below.
+The packaged SharePoint solution (`.sppkg`) is published on [GitHub Releases](https://github.com/Helvety-by-Rubin/SharePoint-Online-Explorer/releases/latest). Download `helvety-spo-explorer-2.3.0.6.sppkg` from the latest release and upload it to your tenant App Catalog as described below.
 
 ## Deployment
 
@@ -118,7 +120,7 @@ This application is built with performance and code quality in mind:
 - **Caching Strategy** - 5-minute in-memory cache for site data to reduce API calls
 - **SharePoint Search Integration** - Uses SharePoint Search API for reliable and consistent site discovery across tenants
 - **Code Organization** - Modular architecture with extracted utilities, shared service patterns, and reusable components
-- **Accessibility** - Keyboard-operable controls, ARIA labels, and screen reader support
+- **Accessibility** - Full keyboard use (arrow keys, Home, and End move through the sites, Enter opens one, Tab reaches its buttons), ARIA labels, and screen reader support
 - **Code Quality** - Reduced duplication, simplified complex functions, improved type safety, and consistent patterns
 
 ## Developer
@@ -144,6 +146,7 @@ See [LICENSE](./LICENSE) for the full legal text.
 
 | Version | Date             | Comments                    |
 | ------- | ---------------- | --------------------------- |
+| 2.3.0.6 | December 22, 2026 | Arrow keys, Home, and End move through the sites; Enter on a favorite or new-tab button no longer opens the site; opening a site in a new tab no longer also changes the current tab; App Catalog title is now SPO Explorer |
 | 2.3.0.5 | December 22, 2026 | Favorites and settings no longer expire 180 days after the last change |
 | 2.3.0.4 | December 22, 2026 | Fix constant background re-rendering that kept the browser busy on every page with the navigation bar; consistent SPO Explorer name, corrected screen reader labels, and unused code removed |
 | 2.3.0.3 | December 21, 2026 | Dependency maintenance: refresh transitive packages and patch development-only security advisories; no functional change |

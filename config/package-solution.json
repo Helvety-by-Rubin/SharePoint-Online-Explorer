@@ -3,8 +3,8 @@
   "solution": {
     "name": "helvety-spo-explorer-client-side-solution",
     "id": "9193252e-cd60-4616-bab5-9f98b29d2b0c",
-    "version": "2.3.0.5",
-    "title": "Helvety SPO Explorer",
+    "version": "2.3.0.6",
+    "title": "SPO Explorer",
     "iconPath": "assets/appicon-96.png",
     "includeClientSideAssets": true,
     "skipFeatureDeployment": true,
@@ -21,7 +21,7 @@
         "default": "Quick access to SharePoint sites via search, favorites, and navigation"
       },
       "longDescription": {
-        "default": "Helvety SPO Explorer provides a navigation panel for SharePoint Online. Features include site search, favorites management, quick site access, and customizable settings. It appears in the top placeholder as a navigation bar with a Sites button and favorites menu."
+        "default": "SPO Explorer provides a navigation panel for SharePoint Online. Features include site search, favorites management, quick site access, and customizable settings. It appears in the top placeholder as a navigation bar with a Sites button and favorites menu."
       },
       "screenshotPaths": [],
       "categories": ["Content management", "Productivity"]
@@ -31,7 +31,7 @@
         "title": "Application Extension - Deployment of custom action",
         "description": "Deploys a custom action with ClientSideComponentId association",
         "id": "c71f6d98-165b-4aab-9bf1-246cf9445950",
-        "version": "2.3.0.5",
+        "version": "2.3.0.6",
         "assets": {
           "elementManifests": [
             "elements.xml",
