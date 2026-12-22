@@ -73,7 +73,7 @@ SharePoint Framework (SPFx) extension by [Helvety](https://helvety.com) for brow
 
 ## Download
 
-The packaged SharePoint solution (`.sppkg`) is published on [GitHub Releases](https://github.com/Helvety-by-Rubin/SharePoint-Online-Explorer/releases/latest). Download `helvety-spo-explorer-2.3.0.4.sppkg` from the latest release and upload it to your tenant App Catalog as described below.
+The packaged SharePoint solution (`.sppkg`) is published on [GitHub Releases](https://github.com/Helvety-by-Rubin/SharePoint-Online-Explorer/releases/latest). Download `helvety-spo-explorer-2.3.0.5.sppkg` from the latest release and upload it to your tenant App Catalog as described below.
 
 ## Deployment
 
@@ -144,6 +144,7 @@ See [LICENSE](./LICENSE) for the full legal text.
 
 | Version | Date             | Comments                    |
 | ------- | ---------------- | --------------------------- |
+| 2.3.0.5 | December 22, 2026 | Favorites and settings no longer expire 180 days after the last change |
 | 2.3.0.4 | December 22, 2026 | Fix constant background re-rendering that kept the browser busy on every page with the navigation bar; consistent SPO Explorer name, corrected screen reader labels, and unused code removed |
 | 2.3.0.3 | December 21, 2026 | Dependency maintenance: refresh transitive packages and patch development-only security advisories; no functional change |
 | 2.3.0.2 | December 16, 2026 | Dependency maintenance: refresh Prettier and patched transitive build packages; no functional change |
