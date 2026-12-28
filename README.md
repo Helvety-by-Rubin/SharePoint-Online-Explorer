@@ -77,7 +77,7 @@ The screenshots show sample sites.
 
 ## Download
 
-The packaged SharePoint solution (`.sppkg`) is published on [GitHub Releases](https://github.com/Helvety-by-Rubin/SharePoint-Online-Explorer/releases/latest). Download `helvety-spo-explorer-2.3.0.6.sppkg` from the latest release and upload it to your tenant App Catalog as described below.
+The packaged SharePoint solution (`.sppkg`) is published on [GitHub Releases](https://github.com/Helvety-by-Rubin/SharePoint-Online-Explorer/releases/latest). Download `helvety-spo-explorer-2.3.0.7.sppkg` from the latest release and upload it to your tenant App Catalog as described below.
 
 ## Deployment
 
@@ -148,6 +148,7 @@ See [LICENSE](./LICENSE) for the full legal text.
 
 | Version | Date             | Comments                    |
 | ------- | ---------------- | --------------------------- |
+| 2.3.0.7 | December 28, 2026 | A failed load shows the reason and a Refresh button; sites are kept for 5 minutes per browser tab; a notice appears when more than 500 sites are found; styles no longer affect SharePoint's own buttons |
 | 2.3.0.6 | December 22, 2026 | Arrow keys, Home, and End move through the sites; Enter on a favorite or new-tab button no longer opens the site; opening a site in a new tab no longer also changes the current tab; App Catalog title is now SPO Explorer |
 | 2.3.0.5 | December 22, 2026 | Favorites and settings no longer expire 180 days after the last change |
 | 2.3.0.4 | December 22, 2026 | Fix constant background re-rendering that kept the browser busy on every page with the navigation bar; consistent SPO Explorer name, corrected screen reader labels, and unused code removed |
