@@ -2,7 +2,6 @@ import * as React from "react";
 import { FavoriteService } from "../../services/FavoriteService";
 import { logError } from "../errorUtils";
 import { isValidStringArray, isNonEmptyString } from "../validationUtils";
-import { safeExecuteSync } from "../errorHandlingUtils";
 import { useServiceInitialization } from "./useServiceInitialization";
 
 const LOG_SOURCE = "useFavorites";
@@ -10,7 +9,7 @@ const LOG_SOURCE = "useFavorites";
 /**
  * Return type for useFavorites hook
  */
-export interface IUseFavoritesReturn {
+interface IUseFavoritesReturn {
   /** Set of favorite site URLs */
   favoriteSites: Set<string>;
   /** Function to toggle favorite status of a site */
@@ -143,20 +142,9 @@ export function useFavorites(userId: string): IUseFavoritesReturn {
         return;
       }
 
-      // Use safe execution for consistent error handling
-      safeExecuteSync(
-        (): void => {
-          favoriteServiceRef.current!.toggleFavorite(siteUrl);
-          // Refresh favorite sites list to reflect the change
-          refreshFavorites();
-        },
-        {
-          logError: true,
-          logSource: LOG_SOURCE,
-          context: `Error toggling favorite for site: ${siteUrl}`,
-          rethrow: false,
-        }
-      );
+      favoriteServiceRef.current.toggleFavorite(siteUrl);
+      // Refresh favorite sites list to reflect the change
+      refreshFavorites();
     },
     [refreshFavorites]
   );

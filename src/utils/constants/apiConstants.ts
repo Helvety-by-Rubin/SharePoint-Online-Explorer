@@ -17,14 +17,7 @@ export const SEARCH_QUERY_PARAMS = {
   /** Query text to search for sites (contentclass:STS_Site) */
   QUERY_TEXT: "contentclass:STS_Site",
   /** Properties to select from Search API response (optimizes response size) */
-  SELECT_PROPERTIES: [
-    "Title",
-    "Path",
-    "Description",
-    "SiteId",
-    "WebId",
-    "SiteCollectionUrl",
-  ],
+  SELECT_PROPERTIES: ["Title", "Path", "Description", "SiteId"],
   /** Maximum number of results returned per request and per fetch operation */
   ROW_LIMIT: 500,
   /** Whether to trim duplicate results */

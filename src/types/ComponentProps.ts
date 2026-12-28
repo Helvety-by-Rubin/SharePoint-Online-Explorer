@@ -20,6 +20,8 @@ export interface ISitesPanelProps {
   onDismiss: () => void;
   /** List of sites to display */
   sites: ISite[];
+  /** Total number of sites found by the search */
+  totalSites: number;
   /** Currently selected site */
   selectedSite?: ISite;
   /** Callback when a site is selected */
@@ -52,6 +54,8 @@ export interface ISitesPanelProps {
 export interface ISitesListProps {
   /** List of sites to display */
   sites: ISite[];
+  /** Total number of sites found by the search */
+  totalSites: number;
   /** Currently selected site */
   selectedSite?: ISite;
   /** Callback when a site is selected */
@@ -60,10 +64,8 @@ export interface ISitesListProps {
   isLoading?: boolean;
   /** Error message */
   error?: string;
-  /** Set of favorite site URLs (for icon display) */
+  /** Set of favorite site URLs (for sorting and icon display) */
   favoriteSites?: Set<string>;
-  /** Set of favorite site URLs for sorting (snapshot captured when panel/tab opens) */
-  displayFavoriteSites?: Set<string>;
   /** Callback when a site is favorited/unfavorited (receives site URL) */
   onToggleFavorite?: (siteUrl: string) => void;
   /** Show/hide full URL in list */
@@ -75,8 +77,3 @@ export interface ISitesListProps {
   /** Callback to refresh the sites list */
   onRefresh?: () => void;
 }
-
-/**
- * User settings interface
- */
-export type { IUserSettings } from "../services/SettingsService";

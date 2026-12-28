@@ -17,7 +17,6 @@
  * - Split button styling
  * - Scrollbar styling for sites list
  * - Keyboard focus outline for site rows
- * - Refresh button animation
  *
  * @returns CSS string to be injected into document head
  */
@@ -48,21 +47,13 @@ export function getApplicationCustomizerStyles(): string {
     /* Ensure split button menu button has proper border - target the menu button directly */
     .helvety-spo-navbar .ms-Button--default.ms-Button--split .ms-Button-splitButtonMenuButton,
     .helvety-spo-navbar .ms-Button--split button.ms-Button[aria-haspopup="true"],
-    .helvety-spo-navbar .ms-Button--split .ms-Button-splitButtonMenuButton button,
-    .ms-Button--default.ms-Button--split .ms-Button-splitButtonMenuButton,
-    .ms-Button--split button.ms-Button[aria-haspopup="true"],
-    .ms-Button--split .ms-Button-splitButtonMenuButton button {
+    .helvety-spo-navbar .ms-Button--split .ms-Button-splitButtonMenuButton button {
       border: 1px solid var(--sp-color-neutral-2) !important;
       border-left: none !important;
     }
     /* Ensure the split button container maintains border on all sides */
-    .helvety-spo-navbar .ms-Button--split .ms-Button-splitButtonContainer,
-    .ms-Button--split .ms-Button-splitButtonContainer {
+    .helvety-spo-navbar .ms-Button--split .ms-Button-splitButtonContainer {
       border: 1px solid var(--sp-color-neutral-2) !important;
-    }
-    /* Ensure placeholder inherits SharePoint theme */
-    [data-sp-placeholder] {
-      color: inherit;
     }
     /* Disable scrolling on panel scrollableContent - let the table handle scrolling */
     .helvety-spo-sites-panel.ms-Panel .ms-Panel-scrollableContent {
@@ -79,19 +70,6 @@ export function getApplicationCustomizerStyles(): string {
     .helvety-spo-sites-panel .helvety-spo-sites-list-container [role="row"]:focus-visible {
       outline: 2px solid var(--sp-color-themePrimary, currentColor) !important;
       outline-offset: -2px;
-    }
-    /* Refresh button spinning animation */
-    @keyframes helvety-spo-refresh-spin {
-      from {
-        transform: rotate(0deg);
-      }
-      to {
-        transform: rotate(360deg);
-      }
-    }
-    .helvety-spo-sites-panel .helvety-spo-refresh-button-spinning .ms-Button-icon {
-      animation: helvety-spo-refresh-spin 1s linear infinite;
-      display: inline-block;
     }
   `;
 }

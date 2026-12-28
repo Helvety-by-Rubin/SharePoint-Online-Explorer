@@ -137,14 +137,9 @@ export default class HelvetySpoExplorerApplicationCustomizer extends BaseApplica
 
       // The extension should not assume that the expected placeholder is available.
       if (!this._topPlaceholder) {
-        const error = new Error(
-          "The expected placeholder (Top) was not found. This may indicate custom scripts are disabled."
-        );
-        Log.error(LOG_SOURCE, error);
-        logError(
+        Log.verbose(
           LOG_SOURCE,
-          error,
-          "Placeholder not available - check if custom scripts are enabled"
+          "Top placeholder is not available on this page"
         );
         return;
       }
@@ -155,30 +150,6 @@ export default class HelvetySpoExplorerApplicationCustomizer extends BaseApplica
       Log.warn(LOG_SOURCE, "domElement is not available on placeholder");
       return;
     }
-
-    const reactAvailable = typeof React !== "undefined";
-    const createRootAvailable = typeof createRoot === "function";
-    const navbarAvailable = typeof Navbar !== "undefined";
-
-    if (!reactAvailable || !createRootAvailable || !navbarAvailable) {
-      const missing = [
-        !reactAvailable && "React",
-        !createRootAvailable && "createRoot",
-        !navbarAvailable && "Navbar",
-      ]
-        .filter(Boolean)
-        .join(", ");
-      const error = new Error(
-        `Required dependencies not available: ${missing}. This may indicate a build or loading issue.`
-      );
-      logError(LOG_SOURCE, error, "Cannot render - missing dependencies");
-      return;
-    }
-
-    Log.verbose(
-      LOG_SOURCE,
-      "All dependencies available, proceeding with render"
-    );
 
     // Inject style overrides for navbar border and panel positioning
     // Ensure theme variables are inherited from SharePoint

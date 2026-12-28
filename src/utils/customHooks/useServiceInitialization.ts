@@ -7,7 +7,7 @@
  *
  * Key features:
  * - Automatic user ID normalization and validation
- * - Consistent error handling with safeExecuteSync
+ * - Consistent error handling
  * - Service lifecycle management via refs
  * - Callback support for initialization success/failure
  * - Reduces ~30 lines of duplicated code per hook
@@ -18,12 +18,13 @@
 import * as React from "react";
 import { DEFAULT_USER_ID } from "../constants";
 import { isValidUserId } from "../validationUtils";
-import { safeExecuteSync, formatErrorContext } from "../errorHandlingUtils";
+import { logError } from "../errorUtils";
+import { formatErrorContext } from "../errorHandlingUtils";
 
 /**
  * Options for service initialization
  */
-export interface IServiceInitializationOptions<TService> {
+interface IServiceInitializationOptions<TService> {
   /** Factory function to create the service instance */
   createService: (normalizedId: string) => TService;
   /** User ID or context identifier for the service */
@@ -33,7 +34,7 @@ export interface IServiceInitializationOptions<TService> {
   /** Service name for error messages */
   serviceName: string;
   /** Callback to handle successful initialization and load initial data */
-  onInitialized?: (service: TService, normalizedId: string) => void;
+  onInitialized?: (service: TService) => void;
   /** Callback to handle initialization failure */
   onInitializationFailed?: () => void;
 }
@@ -41,11 +42,9 @@ export interface IServiceInitializationOptions<TService> {
 /**
  * Return type for useServiceInitialization hook
  */
-export interface IUseServiceInitializationReturn<TService> {
+interface IUseServiceInitializationReturn<TService> {
   /** Reference to the service instance (may be undefined if initialization failed) */
   serviceRef: React.MutableRefObject<TService | undefined>;
-  /** Normalized user ID used for service initialization */
-  normalizedUserId: string;
 }
 
 /**
@@ -61,7 +60,7 @@ export interface IUseServiceInitializationReturn<TService> {
  * - Automatic user ID normalization (invalid IDs fall back to DEFAULT_USER_ID)
  * - Service lifecycle management via refs (service persists across renders)
  * - Callback refs prevent infinite loops (callbacks can change without re-initializing)
- * - Error handling with safeExecuteSync (never throws, always logs errors)
+ * - Error handling (never throws, always logs errors)
  *
  * Edge cases handled:
  * - Invalid user IDs are normalized to DEFAULT_USER_ID
@@ -70,12 +69,12 @@ export interface IUseServiceInitializationReturn<TService> {
  * - Callbacks can be updated without re-initializing the service
  *
  * @param options - Initialization options
- * @returns Object containing service ref and normalized user ID
+ * @returns Object containing the service ref
  *
  * @example
  * ```typescript
  * // Basic usage with SettingsService
- * const { serviceRef, normalizedUserId } = useServiceInitialization({
+ * const { serviceRef } = useServiceInitialization({
  *   createService: (userId) => new SettingsService(userId),
  *   userId: currentUserId,
  *   logSource: 'useSettings',
@@ -95,15 +94,6 @@ export interface IUseServiceInitializationReturn<TService> {
  *     serviceRef.current.updateSettings(newSettings);
  *   }
  * }, []);
- *
- * // Edge case: Invalid user ID (normalized to DEFAULT_USER_ID)
- * const { normalizedUserId } = useServiceInitialization({
- *   createService: (userId) => new FavoriteService(userId),
- *   userId: '', // Invalid - will be normalized
- *   logSource: 'useFavorites',
- *   serviceName: 'FavoriteService',
- * });
- * // normalizedUserId === DEFAULT_USER_ID
  * ```
  */
 export function useServiceInitialization<TService>(
@@ -142,27 +132,19 @@ export function useServiceInitialization<TService>(
   // Only re-run when normalizedUserId, logSource, or serviceName changes
   // Callbacks are accessed via refs to avoid infinite loops
   React.useEffect((): void => {
-    // Use safe execution for service initialization
-    safeExecuteSync(
-      (): void => {
-        serviceRef.current = createServiceRef.current(normalizedUserId);
-
-        // Call onInitialized callback if provided (using ref to get latest version)
-        if (onInitializedRef.current && serviceRef.current) {
-          onInitializedRef.current(serviceRef.current, normalizedUserId);
-        }
-      },
-      {
-        logError: true,
+    try {
+      serviceRef.current = createServiceRef.current(normalizedUserId);
+      onInitializedRef.current?.(serviceRef.current);
+    } catch (error: unknown) {
+      logError(
         logSource,
-        context: formatErrorContext(
+        error,
+        formatErrorContext(
           `Error initializing ${serviceName}`,
           normalizedUserId
-        ),
-        rethrow: false,
-        defaultValue: undefined,
-      }
-    );
+        )
+      );
+    }
 
     // Call onInitializationFailed callback if initialization failed (using ref to get latest version)
     if (!serviceRef.current && onInitializationFailedRef.current) {
@@ -172,6 +154,5 @@ export function useServiceInitialization<TService>(
 
   return {
     serviceRef,
-    normalizedUserId,
   };
 }

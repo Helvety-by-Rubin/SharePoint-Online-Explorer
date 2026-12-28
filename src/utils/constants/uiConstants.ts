@@ -14,6 +14,12 @@ export const ERROR_MESSAGES = {
   FETCH_SITES_FAILED: strings.ErrorFetchSitesFailed,
   /** Error when user lacks permissions to fetch sites */
   FETCH_SITES_PERMISSIONS: strings.ErrorFetchSitesPermissions,
+  /** Error when the request never reaches SharePoint or times out */
+  FETCH_SITES_NETWORK: strings.ErrorFetchSitesNetwork,
+  /** Error when SharePoint throttles the request */
+  FETCH_SITES_BUSY: strings.ErrorFetchSitesBusy,
+  /** Throttling error with a known delay ({0} = seconds) */
+  FETCH_SITES_BUSY_RETRY_AFTER: strings.ErrorFetchSitesBusyRetryAfter,
 } as const;
 
 /**
@@ -25,6 +31,7 @@ export const UI_MESSAGES = {
   NO_SITES_AVAILABLE_DESCRIPTION: strings.NoSitesAvailableDescription,
   NO_SITES_AVAILABLE_TROUBLESHOOTING: strings.NoSitesAvailableTroubleshooting,
   NO_SITES_FOUND: strings.NoSitesFound,
+  SHOWING_FIRST_SITES: strings.ShowingFirstSites,
   SEARCH_PLACEHOLDER: strings.SearchPlaceholder,
   SEARCH_DESCRIPTION: strings.SearchDescription,
   REFRESH_SITES: strings.RefreshSites,

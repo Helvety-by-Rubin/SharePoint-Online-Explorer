@@ -17,13 +17,11 @@ function isAllowedSharePointHost(hostname: string): boolean {
 /**
  * Result of URL validation and normalization
  */
-export interface IUrlValidationResult {
+interface IUrlValidationResult {
   /** Whether the URL is valid */
   isValid: boolean;
   /** Normalized URL (empty string if invalid) */
   normalizedUrl: string;
-  /** Original URL */
-  originalUrl: string;
 }
 
 /**
@@ -76,7 +74,7 @@ export function getPartialUrl(fullUrl: string): string {
  * Normalize a URL for consistent storage and comparison
  *
  * Normalizes a URL by enforcing HTTPS + SharePoint host allowlist, converting to lowercase,
- * and removing trailing slashes (except root URLs).
+ * and removing trailing slashes.
  *
  * Defensive checks:
  * - Validates input is a non-empty string
@@ -96,10 +94,10 @@ export function getPartialUrl(fullUrl: string): string {
  * // Returns: 'https://contoso.sharepoint.com/sites/mysite'
  *
  * normalizeUrl('https://contoso.sharepoint.com/')
- * // Returns: 'https://contoso.sharepoint.com/'
+ * // Returns: 'https://contoso.sharepoint.com'
  * ```
  */
-export function normalizeUrl(url: string): string {
+function normalizeUrl(url: string): string {
   // Defensive check: validate input using validation utility
   if (!isNonEmptyString(url)) {
     return "";
@@ -117,7 +115,7 @@ export function normalizeUrl(url: string): string {
     let normalized: string = parsed.toString().toLowerCase();
 
     // Defensive check: validate length before slice operation
-    // Remove trailing slash unless it's the root URL (length <= 1 means just "/")
+    // Remove trailing slash
     if (normalized.length > 1 && normalized.endsWith("/")) {
       normalized = normalized.slice(0, -1);
     }
@@ -148,13 +146,10 @@ export function normalizeUrl(url: string): string {
  * ```
  */
 export function validateAndNormalizeUrl(url: string): IUrlValidationResult {
-  const originalUrl = url;
-
   if (!isNonEmptyString(url)) {
     return {
       isValid: false,
       normalizedUrl: "",
-      originalUrl,
     };
   }
 
@@ -163,7 +158,6 @@ export function validateAndNormalizeUrl(url: string): IUrlValidationResult {
 
   return {
     isValid,
-    normalizedUrl: isValid ? normalizedUrl : "",
-    originalUrl,
+    normalizedUrl,
   };
 }

@@ -30,7 +30,7 @@ import {
  *
  * @interface ISiteRowProps
  */
-export interface ISiteRowProps {
+interface ISiteRowProps {
   /** Site data to display */
   site: ISite;
   /** ID of the currently selected site */
@@ -238,75 +238,6 @@ export const SiteRow: React.FC<ISiteRowProps> = React.memo(
         </div>
       </div>
     );
-  },
-  (prevProps: ISiteRowProps, nextProps: ISiteRowProps): boolean => {
-    // Custom comparison function for React.memo
-    // Returns true if props are equal (skip re-render), false if different (re-render)
-    // Optimized: cheapest checks first, early returns for common changes
-
-    // Fast reference equality checks for stable props (callbacks, Sets)
-    // These are typically stable references, so checking them first is efficient
-    if (
-      prevProps.onSiteSelect !== nextProps.onSiteSelect ||
-      prevProps.onToggleFavorite !== nextProps.onToggleFavorite ||
-      prevProps.highlightText !== nextProps.highlightText ||
-      prevProps.favoriteSites !== nextProps.favoriteSites
-    ) {
-      return false;
-    }
-
-    // Check display settings (cheap boolean/number comparisons)
-    // These are primitive values, very fast to compare
-    if (
-      prevProps.selectedSiteId !== nextProps.selectedSiteId ||
-      prevProps.showFullUrl !== nextProps.showFullUrl ||
-      prevProps.showPartialUrl !== nextProps.showPartialUrl ||
-      prevProps.showDescription !== nextProps.showDescription ||
-      prevProps.isActive !== nextProps.isActive ||
-      prevProps.index !== nextProps.index
-    ) {
-      return false;
-    }
-
-    // Fast reference equality check for site object (most common optimization)
-    // If site object reference is unchanged, all properties are the same
-    if (prevProps.site === nextProps.site) {
-      return true;
-    }
-
-    // Site object changed - validate and check individual properties
-    const prevSite: ISite = prevProps.site;
-    const nextSite: ISite = nextProps.site;
-
-    // Validate site objects have required properties (defensive check)
-    if (
-      !prevSite ||
-      !nextSite ||
-      typeof prevSite !== "object" ||
-      typeof nextSite !== "object"
-    ) {
-      return false;
-    }
-
-    // Early return if site ID changed (most common case when site object changes)
-    // ID comparison is very fast (string comparison)
-    if (prevSite.id !== nextSite.id) {
-      return false;
-    }
-
-    // Check site properties (only check if ID is same)
-    // These are the properties that affect rendering
-    // Order matters: check most likely to change properties first
-    if (
-      prevSite.title !== nextSite.title ||
-      prevSite.url !== nextSite.url ||
-      prevSite.description !== nextSite.description
-    ) {
-      return false;
-    }
-
-    // All props are equal, skip re-render
-    return true;
   }
 );
 

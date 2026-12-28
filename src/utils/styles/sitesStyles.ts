@@ -4,6 +4,7 @@ import {
   ANIMATION,
   EFFECTS,
   SPACING,
+  TYPOGRAPHY,
 } from "../constants";
 import { siteUrlStyles } from "./commonStyles";
 
@@ -178,4 +179,13 @@ export const separatorContainerStyles: React.CSSProperties = {
   display: "flex",
   alignItems: "center",
   padding: LAYOUT.SEPARATOR_PADDING,
+} as const;
+
+/**
+ * Notice shown when the search found more sites than the list contains
+ */
+export const truncationNoticeStyles: React.CSSProperties = {
+  fontSize: TYPOGRAPHY.FONT_SIZE_XSMALL,
+  color: CSS_VARIABLES.NEUTRAL_SECONDARY,
+  marginBottom: SPACING.MD,
 } as const;

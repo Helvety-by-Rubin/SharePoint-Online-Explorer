@@ -1,5 +1,6 @@
 // External dependencies
 import * as React from "react";
+import { Text } from "@microsoft/sp-core-library";
 import { TextField } from "@fluentui/react/lib/TextField";
 import { Spinner, SpinnerSize } from "@fluentui/react/lib/Spinner";
 import { MessageBar, MessageBarType } from "@fluentui/react/lib/MessageBar";
@@ -19,7 +20,6 @@ import {
   siteMatchesSearch,
   highlightText as highlightTextUtil,
 } from "../../utils/componentUtils";
-import { compareSitesListProps } from "../../utils/componentComparisonUtils";
 
 // Constants
 import {
@@ -28,6 +28,7 @@ import {
   UI_MESSAGES,
   CSS_VARIABLES,
   SPACING,
+  SEARCH_QUERY_PARAMS,
 } from "../../utils/constants";
 
 // Styles
@@ -41,6 +42,7 @@ import {
   scrollableContainerWrapperStyles,
   searchContainerStyles,
   separatorContainerStyles,
+  truncationNoticeStyles,
 } from "../../utils/styles";
 
 /**
@@ -61,27 +63,20 @@ import {
 export const SitesList: React.FC<ISitesListProps> = React.memo(
   ({
     sites,
+    totalSites,
     selectedSite,
     onSiteSelect,
     isLoading,
     error,
     favoriteSites = new Set<string>(),
-    displayFavoriteSites,
     onToggleFavorite,
     showFullUrl = true,
     showPartialUrl = false,
     showDescription = true,
     onRefresh,
   }) => {
-    // Use displayFavoriteSites for sorting if provided, otherwise fall back to favoriteSites
-    // Memoize to prevent recalculation on every render
-    const favoriteSitesForSorting = React.useMemo((): Set<string> => {
-      return displayFavoriteSites !== undefined
-        ? displayFavoriteSites
-        : favoriteSites;
-    }, [displayFavoriteSites, favoriteSites]);
-
     const [searchText, setSearchText] = React.useState<string>("");
+    const searchQuery = searchText.trim();
     const scrollableRef = React.useRef<HTMLDivElement>(null);
     const [showBottomFade, setShowBottomFade] = React.useState<boolean>(false);
     const [focusedSiteId, setFocusedSiteId] = React.useState<
@@ -90,20 +85,19 @@ export const SitesList: React.FC<ISitesListProps> = React.memo(
 
     // Filter sites based on search text (searches title, description, and URL)
     const filteredSites = React.useMemo((): ISite[] => {
-      if (!searchText.trim()) {
+      if (!searchQuery) {
         return sites;
       }
 
       return sites.filter((site: ISite): boolean =>
-        siteMatchesSearch(site, searchText)
+        siteMatchesSearch(site, searchQuery)
       );
-    }, [sites, searchText]);
+    }, [sites, searchQuery]);
 
     /**
      * Separates and sorts sites: favorites first, then regular sites
      *
-     * Uses displayFavoriteSites (snapshot) for sorting to ensure consistent ordering
-     * when switching between tabs. Both groups are sorted alphabetically by title.
+     * Both groups are sorted alphabetically by title.
      *
      * @returns Object containing sorted sites array and count of favorite sites
      */
@@ -114,9 +108,9 @@ export const SitesList: React.FC<ISitesListProps> = React.memo(
       const favoriteSitesList: ISite[] = [];
       const regularSites: ISite[] = [];
 
-      // Separate sites into favorites and regular based on snapshot
+      // Separate sites into favorites and regular
       filteredSites.forEach((site: ISite): void => {
-        if (favoriteSitesForSorting.has(site.url.toLowerCase())) {
+        if (favoriteSites.has(site.url.toLowerCase())) {
           favoriteSitesList.push(site);
         } else {
           regularSites.push(site);
@@ -134,22 +128,22 @@ export const SitesList: React.FC<ISitesListProps> = React.memo(
         sortedSites: [...sortedFavoriteSites, ...sortedRegularSites],
         favoriteCount: sortedFavoriteSites.length,
       };
-    }, [filteredSites, favoriteSitesForSorting]);
+    }, [filteredSites, favoriteSites]);
 
     /**
      * Highlights matching text in search results using the utility function
      *
-     * Wraps the pure highlightText utility function with the current searchText
-     * to create a memoized callback that only changes when searchText changes.
+     * Wraps the pure highlightText utility function with the current searchQuery
+     * to create a memoized callback that only changes when searchQuery changes.
      *
      * @param text - The text to search and highlight within
      * @returns JSX element with highlighted match wrapped in <mark> tag, or plain text if no match
      */
     const highlightText = React.useCallback(
       (text: string): React.ReactElement => {
-        return highlightTextUtil(text, searchText);
+        return highlightTextUtil(text, searchQuery);
       },
-      [searchText]
+      [searchQuery]
     );
 
     /**
@@ -216,33 +210,27 @@ export const SitesList: React.FC<ISitesListProps> = React.memo(
           };
         }
       }
-    }, [searchText, sortedSites.length, checkScrollPosition]);
+    }, [searchQuery, sortedSites.length, checkScrollPosition]);
 
-    // Add scroll event listener to detect scroll position
+    // Check on mount and whenever the list is resized. The list is re-created after
+    // loading, so isLoading has to re-run this effect.
     React.useEffect((): (() => void) | void => {
       const scrollableElement: HTMLDivElement | null = scrollableRef.current;
       if (!scrollableElement) {
         return;
       }
 
-      // Initial check
       checkScrollPosition();
 
-      // Add scroll listener
-      scrollableElement.addEventListener("scroll", checkScrollPosition);
-
-      // Also check on resize (content might change)
       const resizeObserver: ResizeObserver = new ResizeObserver((): void => {
         checkScrollPosition();
       });
       resizeObserver.observe(scrollableElement);
 
-      // Cleanup
       return (): void => {
-        scrollableElement.removeEventListener("scroll", checkScrollPosition);
         resizeObserver.disconnect();
       };
-    }, [checkScrollPosition, sortedSites.length]);
+    }, [checkScrollPosition, sortedSites.length, isLoading]);
 
     const handleSearchChange = React.useCallback(
       (
@@ -325,13 +313,19 @@ export const SitesList: React.FC<ISitesListProps> = React.memo(
       []
     );
 
-    if (error) {
-      return (
-        <div style={sitesListContainerStyles}>
-          <MessageBar messageBarType={MessageBarType.error}>{error}</MessageBar>
-        </div>
-      );
-    }
+    const refreshButton = onRefresh && (
+      <IconButton
+        iconProps={{
+          iconName: "Refresh",
+        }}
+        title={UI_MESSAGES.REFRESH_SITES}
+        ariaLabel={UI_MESSAGES.REFRESH_SITES}
+        onClick={onRefresh}
+      />
+    );
+    const errorMessage = error && (
+      <MessageBar messageBarType={MessageBarType.error}>{error}</MessageBar>
+    );
 
     if (isLoading) {
       return (
@@ -349,6 +343,15 @@ export const SitesList: React.FC<ISitesListProps> = React.memo(
             />
             <span>{UI_MESSAGES.LOADING_SITES}</span>
           </div>
+        </div>
+      );
+    }
+
+    if (sites.length === 0 && error) {
+      return (
+        <div style={sitesListContainerStyles}>
+          {errorMessage}
+          {refreshButton}
         </div>
       );
     }
@@ -391,21 +394,7 @@ export const SitesList: React.FC<ISitesListProps> = React.memo(
                 {UI_MESSAGES.NO_SITES_AVAILABLE_TROUBLESHOOTING}
               </div>
             </div>
-            {onRefresh && (
-              <IconButton
-                iconProps={{
-                  iconName: "Refresh",
-                }}
-                title={UI_MESSAGES.REFRESH_SITES}
-                ariaLabel={UI_MESSAGES.REFRESH_SITES}
-                onClick={onRefresh}
-                disabled={isLoading}
-                className={
-                  isLoading ? "helvety-spo-refresh-button-spinning" : undefined
-                }
-                text={UI_MESSAGES.REFRESH_SITES}
-              />
-            )}
+            {refreshButton}
           </div>
         </div>
       );
@@ -413,6 +402,7 @@ export const SitesList: React.FC<ISitesListProps> = React.memo(
 
     return (
       <div style={sitesListContainerStyles}>
+        {errorMessage}
         <div style={searchContainerStyles}>
           <div style={{ flex: 1 }}>
             <TextField
@@ -435,33 +425,29 @@ export const SitesList: React.FC<ISitesListProps> = React.memo(
               aria-controls="helvety-spo-sites-list-container"
             />
           </div>
-          {onRefresh && (
-            <IconButton
-              iconProps={{
-                iconName: "Refresh",
-              }}
-              title={UI_MESSAGES.REFRESH_SITES}
-              ariaLabel={UI_MESSAGES.REFRESH_SITES}
-              onClick={onRefresh}
-              disabled={isLoading}
-              className={
-                isLoading ? "helvety-spo-refresh-button-spinning" : undefined
-              }
-            />
-          )}
+          {refreshButton}
         </div>
         <span id="search-description" style={srOnlyStyles}>
           {UI_MESSAGES.SEARCH_DESCRIPTION}
         </span>
+        {totalSites > SEARCH_QUERY_PARAMS.ROW_LIMIT && (
+          <div style={truncationNoticeStyles}>
+            {Text.format(
+              UI_MESSAGES.SHOWING_FIRST_SITES,
+              SEARCH_QUERY_PARAMS.ROW_LIMIT,
+              totalSites
+            )}
+          </div>
+        )}
 
-        {sortedSites.length === 0 && searchText.trim() ? (
+        {sortedSites.length === 0 && searchQuery ? (
           <div
             style={emptyStateStyles}
             role="status"
             aria-live="polite"
             aria-atomic="true"
           >
-            {`${UI_MESSAGES.NO_SITES_FOUND} "${searchText}"`}
+            {`${UI_MESSAGES.NO_SITES_FOUND} "${searchQuery}"`}
           </div>
         ) : (
           <div style={scrollableContainerWrapperStyles}>
@@ -472,8 +458,8 @@ export const SitesList: React.FC<ISitesListProps> = React.memo(
               style={scrollableContainerStyles}
               role="grid"
               aria-label={`Sites list with ${sortedSites.length} site${sortedSites.length !== 1 ? "s" : ""}`}
-              aria-busy={isLoading}
               aria-rowcount={sortedSites.length}
+              onScroll={checkScrollPosition}
               onFocus={handleListFocus}
               onKeyDown={handleListKeyDown}
             >
@@ -530,8 +516,7 @@ export const SitesList: React.FC<ISitesListProps> = React.memo(
         )}
       </div>
     );
-  },
-  compareSitesListProps
+  }
 );
 
 SitesList.displayName = "SitesList";

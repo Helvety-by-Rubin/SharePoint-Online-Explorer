@@ -106,7 +106,7 @@ function hashUserIdentifier(value: string): string {
  * // Returns: "Invalid URL provided to addFavorite: <url>"
  * ```
  */
-export function formatValidationErrorMessage(
+function formatValidationErrorMessage(
   valueName: string,
   operationName: string,
   value?: unknown

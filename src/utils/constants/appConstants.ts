@@ -3,11 +3,12 @@
  */
 
 /**
- * Storage key prefixes for localStorage
+ * Storage key prefixes for browser storage
  */
 export const STORAGE_KEYS = {
   SETTINGS_PREFIX: "helvety-spo-explorer-settings",
   FAVORITES_PREFIX: "helvety-spo-explorer-favorites",
+  SITES_PREFIX: "helvety-spo-explorer-sites",
 } as const;
 
 /**
@@ -49,10 +50,6 @@ export const DEFAULT_USER_ID = "default";
 export const TIMEOUTS = {
   /** Immediate timeout (next tick) - used for DOM updates */
   IMMEDIATE: 0,
-  /** Short delay for focus operations after DOM updates (e.g., panel animations) */
-  FOCUS_DELAY_SHORT_MS: 100,
-  /** Medium delay for focus operations after DOM updates (e.g., panel opens) */
-  FOCUS_DELAY_MEDIUM_MS: 150,
   /** API request timeout - prevents hanging requests (30 seconds) */
   API_REQUEST_TIMEOUT_MS: 30000,
 } as const;

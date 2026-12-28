@@ -2,11 +2,15 @@ declare interface IHelvetySpoExplorerApplicationCustomizerStrings {
   Title: string;
   ErrorFetchSitesFailed: string;
   ErrorFetchSitesPermissions: string;
+  ErrorFetchSitesNetwork: string;
+  ErrorFetchSitesBusy: string;
+  ErrorFetchSitesBusyRetryAfter: string;
   LoadingSites: string;
   NoSitesAvailable: string;
   NoSitesAvailableDescription: string;
   NoSitesAvailableTroubleshooting: string;
   NoSitesFound: string;
+  ShowingFirstSites: string;
   SearchPlaceholder: string;
   SearchDescription: string;
   RefreshSites: string;

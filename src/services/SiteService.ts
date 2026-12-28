@@ -1,34 +1,29 @@
 // External dependencies
+import { Text } from "@microsoft/sp-core-library";
 import { SPHttpClient, SPHttpClientResponse } from "@microsoft/sp-http";
 import { ApplicationCustomizerContext } from "@microsoft/sp-application-base";
 
 // Types
-import { ISite, ISiteSearchResultRow, SiteId, WebId } from "../types/Site";
+import { ISite, ISiteSearchResultRow, ISitesResult } from "../types/Site";
 
 // Utils
+import { logError, logInfo, logWarning } from "../utils/errorUtils";
+import { AppError } from "../utils/errors";
+import { withTimeout } from "../utils/errorRetryUtils";
 import {
-  logError,
-  extractErrorMessage,
-  logInfo,
-  logWarning,
-  isApiError,
-} from "../utils/errorUtils";
-import { ValidationError, ApiError, PermissionError } from "../utils/errors";
-import {
+  isPlainObject,
   isValidSitesArray,
   createSiteId,
-  createWebId,
 } from "../utils/validationUtils";
-import {
-  handleSharePointApiError,
-  withTimeout,
-} from "../utils/errorHandlingUtils";
+import { generateStorageKey, normalizeUserId } from "../utils/serviceUtils";
+import { getStorageItem, setStorageItem } from "../utils/storageUtils";
 import { validateAndNormalizeUrl } from "../utils/urlUtils";
 import { normalizeAndFilterNavigableSites } from "../utils/siteFilteringUtils";
 
 // Constants
 import {
   CACHE_CONFIG,
+  STORAGE_KEYS,
   API_ENDPOINTS,
   SEARCH_QUERY_PARAMS,
   DEFAULT_SITE_TITLE,
@@ -55,59 +50,30 @@ interface ISearchApiResponse {
   };
 }
 
+interface IStoredSitesRecord {
+  updatedAt: number;
+  data: ISitesResult;
+}
+
 /**
  * Service for fetching SharePoint sites using SharePoint Search API
  *
- * This service provides methods to retrieve SharePoint sites that the current user has access to.
- * It uses a single SharePoint Search API request capped at 500 rows to fetch sites.
- * Results are cached for 5 minutes to improve performance.
- *
- * Features:
- * - Single-request fetch capped to 500 results for reliability
- * - 5-minute in-memory cache to reduce API calls
- * - Automatic error recovery with stale cache fallback for network errors
- * - Comprehensive validation of API responses
- * - User-friendly error messages
- *
- * Edge cases handled:
- * - Network errors: Returns stale cache if available (better UX than error)
- * - Permission errors: Throws PermissionError (never uses stale cache)
- * - Validation errors: Throws ValidationError (never uses stale cache)
- * - Timeout errors: Returns stale cache if available
- * - Invalid API responses: Validates and filters invalid sites
- * - Empty results: Returns empty array (valid state)
+ * Fetches the sites the current user has access to with a single SharePoint Search API
+ * request capped at 500 rows. Results are kept in sessionStorage for 5 minutes, so page
+ * loads in the same tab don't repeat the search.
  *
  * @example
  * ```typescript
- * // Basic usage
  * const siteService = new SiteService(context);
- * const sites = await siteService.getSites();
+ * const { sites, totalRows } = await siteService.getSites();
  *
- * // Error handling
- * try {
- *   const sites = await siteService.getSites();
- *   // Use sites array
- * } catch (error) {
- *   if (error instanceof PermissionError) {
- *     // Handle permission error - user needs to check access
- *     showPermissionError();
- *   } else if (error instanceof ApiError) {
- *     // Handle API error - network or server issue
- *     showApiError();
- *   } else if (error instanceof ValidationError) {
- *     // Handle validation error - API returned invalid data
- *     showValidationError();
- *   }
- * }
- *
- * // Cache management
- * siteService.clearCache(); // Force fresh data on next getSites() call
+ * // Skip the cached sites
+ * await siteService.getSites(true);
  * ```
  */
 export class SiteService {
   private context: ApplicationCustomizerContext;
-  private cache: ISite[] | null = null;
-  private cacheTimestamp: number = 0;
+  private storageKey: string;
 
   /**
    * Creates a new instance of SiteService
@@ -115,212 +81,80 @@ export class SiteService {
    */
   constructor(context: ApplicationCustomizerContext) {
     this.context = context;
-  }
-
-  /**
-   * Validates and caches sites array
-   *
-   * Validates the sites array and updates the cache if valid.
-   *
-   * @param sites - Sites array to validate and cache
-   * @param timestamp - Cache timestamp
-   * @returns true if sites were cached, false if validation failed
-   */
-  private validateAndCacheSites(sites: ISite[], timestamp: number): boolean {
-    if (!isValidSitesArray(sites)) {
-      return false;
-    }
-
-    this.cache = sites;
-    this.cacheTimestamp = timestamp;
-    return true;
-  }
-
-  /**
-   * Checks if cached sites are still valid
-   *
-   * @param now - Current timestamp
-   * @returns Cached sites if valid, null otherwise
-   */
-  private getValidCachedSites(now: number): ISite[] | null {
-    if (this.cache && now - this.cacheTimestamp < CACHE_CONFIG.DURATION_MS) {
-      if (isValidSitesArray(this.cache)) {
-        return this.cache;
-      }
-      // If cache is invalid, clear it
-      this.clearCache();
-    }
-    return null;
+    this.storageKey = generateStorageKey(
+      STORAGE_KEYS.SITES_PREFIX,
+      normalizeUserId(context.pageContext.user.loginName, LOG_SOURCE)
+    );
   }
 
   /**
    * Get up to 500 sites the current user has access to
-   * Uses SharePoint Search API to fetch sites in a single request
-   * Results are cached for 5 minutes to improve performance
    *
-   * Caching strategy:
-   * - Results cached for 5 minutes (CACHE_CONFIG.DURATION_MS)
-   * - Cache validated before returning (ensures data integrity)
-   * - Cache cleared if invalid data detected
-   *
-   * @returns A promise that resolves to an array of ISite objects
-   * @throws ApiError, PermissionError, or ValidationError if API fails
-   *
-   * @example
-   * ```typescript
-   * const siteService = new SiteService(context);
-   * try {
-   *   const sites = await siteService.getSites();
-   *   // Use sites array
-   * } catch (error) {
-   *   if (error instanceof PermissionError) {
-   *     // Handle permission error
-   *   } else if (error instanceof ApiError) {
-   *     // Handle API error
-   *   }
-   * }
-   * ```
+   * @param forceRefresh - Skip the cached sites and always query SharePoint
+   * @returns The sites and the total number of sites the search found
+   * @throws AppError with a user-friendly message if the request fails
    */
-  public async getSites(): Promise<ISite[]> {
-    // Check cache first (fast path - avoids API calls)
-    const now: number = Date.now();
-    const cachedSites: ISite[] | null = this.getValidCachedSites(now);
-    if (cachedSites) {
-      return cachedSites;
+  public async getSites(forceRefresh: boolean = false): Promise<ISitesResult> {
+    const cached = forceRefresh ? undefined : this.getCachedSites();
+    if (cached) {
+      return cached;
     }
 
-    // Fetch from SharePoint Search API with error recovery
-    try {
-      const sites: ISite[] = await withTimeout(
-        this.getSitesFromSearch(),
-        undefined, // Use default timeout
-        "SharePoint Search API request timed out"
-      );
-
-      // Validate returned sites array
-      if (!isValidSitesArray(sites)) {
-        throw new ValidationError(
-          "SharePoint Search API returned invalid sites array",
-          "sites",
-          sites,
-          undefined,
-          "getSites"
-        );
-      }
-
-      // Cache and return valid sites (even if empty)
-      this.validateAndCacheSites(sites, now);
-      return sites;
-    } catch (searchError: unknown) {
-      // Error recovery strategy: If it's a timeout or network error, try returning cached data
-      // even if expired, as stale data is better than no data for user experience
-      // Only use stale cache if we have valid cached data available
-      const staleCachedSites: ISite[] | null =
-        this.cache && isValidSitesArray(this.cache) ? this.cache : null;
-
-      // Determine error category for better recovery decision
-      // Permission and validation errors should not use stale cache
-      const isPermissionError: boolean = searchError instanceof PermissionError;
-      const isValidationError: boolean = searchError instanceof ValidationError;
-
-      // Only attempt stale cache recovery for network/timeout errors, not permission/validation errors
-      if (
-        staleCachedSites &&
-        staleCachedSites.length > 0 &&
-        !isPermissionError &&
-        !isValidationError
-      ) {
-        const errorMessage: string = extractErrorMessage(searchError);
-
-        // Check if it's a timeout or network error using multiple indicators
-        const isNetworkError: boolean =
-          isApiError(searchError) ||
-          errorMessage.toLowerCase().includes("timeout") ||
-          errorMessage.toLowerCase().includes("network") ||
-          errorMessage.toLowerCase().includes("connection") ||
-          errorMessage.toLowerCase().includes("fetch") ||
-          errorMessage.toLowerCase().includes("econnrefused") ||
-          errorMessage.toLowerCase().includes("enotfound");
-
-        if (isNetworkError) {
-          logWarning(
-            LOG_SOURCE,
-            `Returning stale cached data (${staleCachedSites.length} sites) due to network error: ${errorMessage}`,
-            "getSites - error recovery with stale cache"
-          );
-          // Return stale cache as fallback for network errors
-          // This provides better UX than showing an error when network is temporarily unavailable
-          return staleCachedSites;
-        }
-      }
-
-      // Search API failed - throw appropriate error type with user-friendly message
-      const searchUrl: string = `${this.context.pageContext.web.absoluteUrl}${API_ENDPOINTS.SEARCH_POSTQUERY}`;
-      handleSharePointApiError(
-        searchError,
-        this.context,
-        LOG_SOURCE,
-        searchUrl,
-        ERROR_MESSAGES.FETCH_SITES_FAILED
-      );
-    }
+    const result: ISitesResult = await withTimeout(
+      this.getSitesFromSearch(),
+      ERROR_MESSAGES.FETCH_SITES_NETWORK
+    );
+    const record: IStoredSitesRecord = { updatedAt: Date.now(), data: result };
+    setStorageItem(this.storageKey, record, "sessionStorage");
+    return result;
   }
 
   /**
-   * Handles API response errors and throws appropriate error types
-   *
-   * Centralizes error handling for SharePoint Search API responses by categorizing
-   * errors and throwing appropriate error types (PermissionError for 401/403,
-   * ApiError for other HTTP errors).
-   *
-   * @param response - The HTTP response object with status and error information
-   * @param searchUrl - The API URL that was called (for logging context)
-   * @param errorText - The error text extracted from the response body
-   * @throws PermissionError - If response status is 401 or 403 (authentication/authorization failure)
-   * @throws ApiError - For all other HTTP error status codes (network, server errors, etc.)
-   *
-   * @example
-   * ```typescript
-   * if (!response.ok) {
-   *   const errorText = await response.text();
-   *   this.handleSearchApiResponseError(response, searchUrl, errorText);
-   * }
-   * ```
+   * Reads the cached sites, or undefined if they are missing, expired, or invalid
    */
-  private handleSearchApiResponseError(
-    response: SPHttpClientResponse,
-    searchUrl: string,
-    errorText: string
-  ): never {
-    const errorMessage: string = extractErrorMessage(new Error(errorText));
+  private getCachedSites(): ISitesResult | undefined {
+    const stored = getStorageItem<unknown>(this.storageKey, "sessionStorage");
+    if (!isPlainObject(stored) || !isPlainObject(stored.data)) {
+      return undefined;
+    }
 
-    // Check if it's a permission error (401, 403)
+    const { sites, totalRows } = stored.data;
+    const age = Date.now() - Number(stored.updatedAt);
+    if (
+      !(age >= 0 && age < CACHE_CONFIG.DURATION_MS) ||
+      typeof totalRows !== "number" ||
+      !isValidSitesArray(sites)
+    ) {
+      return undefined;
+    }
+
+    return { sites: normalizeAndFilterNavigableSites(sites), totalRows };
+  }
+
+  /**
+   * Creates the error for a failed response, with a user-friendly message
+   */
+  private createResponseError(
+    response: SPHttpClientResponse,
+    errorText: string
+  ): AppError {
+    const cause: string = `HTTP ${response.status}: ${errorText}`;
+
     if (response.status === 401 || response.status === 403) {
-      logError(
-        LOG_SOURCE,
-        new Error(errorText),
-        `SharePoint Search API permission error (${response.status}). URL: ${searchUrl}`
-      );
-      throw new PermissionError(
-        ERROR_MESSAGES.FETCH_SITES_PERMISSIONS,
-        new Error(errorText),
-        "getSitesFromSearch - permission denied"
+      return new AppError(ERROR_MESSAGES.FETCH_SITES_PERMISSIONS, cause);
+    }
+
+    if (response.status === 429 || response.status === 503) {
+      const retryAfter: number = Number(response.headers.get("Retry-After"));
+      return new AppError(
+        retryAfter > 0
+          ? Text.format(ERROR_MESSAGES.FETCH_SITES_BUSY_RETRY_AFTER, retryAfter)
+          : ERROR_MESSAGES.FETCH_SITES_BUSY,
+        cause
       );
     }
 
-    // Other API errors - use standardized error message with additional context
-    logError(
-      LOG_SOURCE,
-      new Error(errorText),
-      `SharePoint Search API request failed (${response.status}). URL: ${searchUrl}`
-    );
-    throw new ApiError(
-      `${ERROR_MESSAGES.FETCH_SITES_FAILED}: ${errorMessage}`,
-      response.status,
-      searchUrl,
-      new Error(errorText),
-      "getSitesFromSearch - API error"
-    );
+    return new AppError(ERROR_MESSAGES.FETCH_SITES_FAILED, cause);
   }
 
   /**
@@ -524,78 +358,36 @@ export class SiteService {
     searchUrl: string,
     requestBody: { request: ISearchRequest }
   ): Promise<ISearchApiResponse> {
-    const client: SPHttpClient = this.context.spHttpClient;
-
     let response: SPHttpClientResponse;
-    let data: unknown;
     try {
-      response = await client.post(searchUrl, SPHttpClient.configurations.v1, {
-        headers: {
-          Accept: "application/json;odata.metadata=none",
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(requestBody),
-      });
-
-      if (!response.ok) {
-        const errorText: string = await response.text();
-        this.handleSearchApiResponseError(response, searchUrl, errorText);
-      }
-
-      const responseData = await response.json();
-      // OData metadata=none format returns direct response (no 'd' wrapper)
-      // Fallback to 'd' property for compatibility with verbose format if needed
-      data = (responseData as { d?: unknown }).d || responseData;
-    } catch (apiError: unknown) {
-      if (apiError instanceof PermissionError || apiError instanceof ApiError) {
-        throw apiError;
-      }
-
-      const errorMessage: string = extractErrorMessage(apiError);
-      const errorType: string =
-        apiError instanceof Error ? apiError.constructor.name : typeof apiError;
-      const errorDetails: string = `SharePoint Search API call failed. URL: ${searchUrl}. Error type: ${errorType}. Error: ${errorMessage}`;
-
-      if (
-        apiError instanceof Error &&
-        (errorMessage.includes("401") ||
-          errorMessage.includes("403") ||
-          errorMessage.includes("Unauthorized") ||
-          errorMessage.includes("Forbidden"))
-      ) {
-        logError(
-          LOG_SOURCE,
-          apiError,
-          `SharePoint Search API permission error (401/403). URL: ${searchUrl}`
-        );
-        throw new PermissionError(
-          ERROR_MESSAGES.FETCH_SITES_PERMISSIONS,
-          apiError,
-          "executeSearchRequest - permission denied"
-        );
-      }
-
-      logError(LOG_SOURCE, apiError, errorDetails);
-      throw new ApiError(
-        `${ERROR_MESSAGES.FETCH_SITES_FAILED}: ${errorMessage}`,
-        undefined,
+      response = await this.context.spHttpClient.post(
         searchUrl,
-        apiError instanceof Error ? apiError : new Error(String(apiError)),
-        "executeSearchRequest - API error"
+        SPHttpClient.configurations.v1,
+        {
+          headers: {
+            Accept: "application/json;odata.metadata=none",
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(requestBody),
+        }
       );
+    } catch (error: unknown) {
+      throw new AppError(ERROR_MESSAGES.FETCH_SITES_NETWORK, error);
     }
 
-    if (!this.isSearchApiResponse(data)) {
-      const errorMessage: string = `Invalid SharePoint Search API response structure. Expected PrimaryQueryResult.RelevantResults.Table.Rows. URL: ${searchUrl}`;
-      const context: string = `executeSearchRequest - invalid response structure. Data type: ${typeof data}, isObject: ${typeof data === "object"}, isNull: ${data === null}`;
+    if (!response.ok) {
+      throw this.createResponseError(response, await response.text());
+    }
 
-      logError(LOG_SOURCE, new Error(errorMessage), context);
-      throw new ValidationError(
-        errorMessage,
-        "response.data",
-        data,
-        undefined,
-        context
+    const responseData = await response.json();
+    // OData metadata=none format returns direct response (no 'd' wrapper)
+    // Fallback to 'd' property for compatibility with verbose format if needed
+    const data: unknown = (responseData as { d?: unknown }).d || responseData;
+
+    if (!this.isSearchApiResponse(data)) {
+      throw new AppError(
+        ERROR_MESSAGES.FETCH_SITES_FAILED,
+        "Invalid SharePoint Search API response structure. Expected PrimaryQueryResult.RelevantResults.Table.Rows."
       );
     }
 
@@ -609,12 +401,10 @@ export class SiteService {
    * up to SEARCH_QUERY_PARAMS.ROW_LIMIT sites the current user has access to.
    * Search API returns results in a table format with cells containing key-value pairs.
    *
-   * @returns A promise that resolves to an array of ISite objects from Search API
-   * @throws {ApiError} If the API request fails (network error, invalid response, etc.)
-   * @throws {PermissionError} If the user lacks permissions (401, 403 status codes)
-   * @throws {ValidationError} If the API response has an invalid structure
+   * @returns The sites and the total number of sites the search found
+   * @throws {AppError} If the request fails or the response has an invalid structure
    */
-  private async getSitesFromSearch(): Promise<ISite[]> {
+  private async getSitesFromSearch(): Promise<ISitesResult> {
     // Build Search API URL
     const searchUrl: string = `${this.context.pageContext.web.absoluteUrl}${API_ENDPOINTS.SEARCH_POSTQUERY}`;
     const requestBody = this.createSearchRequestPayload(
@@ -648,7 +438,10 @@ export class SiteService {
       );
     }
 
-    return this.processSearchResults(rows);
+    return {
+      sites: this.processSearchResults(rows),
+      totalRows: totalRows ?? rows.length,
+    };
   }
 
   /**
@@ -700,34 +493,13 @@ export class SiteService {
     const title: string = getCellValue("Title") || DEFAULT_SITE_TITLE;
     const description: string = getCellValue("Description");
     const siteId: string = getCellValue("SiteId");
-    const webId: string = getCellValue("WebId");
-    const siteCollectionUrl: string = getCellValue("SiteCollectionUrl");
     const normalizedSiteUrlResult = validateAndNormalizeUrl(path);
-    const normalizedSiteCollectionResult =
-      validateAndNormalizeUrl(siteCollectionUrl);
-
-    // Validate and create branded types safely using helper functions
-    const validatedSiteId: SiteId = createSiteId(siteId);
-    const validatedWebId: WebId | undefined = createWebId(webId);
 
     return {
-      id: validatedSiteId,
+      id: createSiteId(siteId),
       title,
       url: normalizedSiteUrlResult.normalizedUrl,
       description: description || undefined,
-      webId: validatedWebId,
-      siteCollectionUrl: normalizedSiteCollectionResult.isValid
-        ? normalizedSiteCollectionResult.normalizedUrl
-        : undefined,
     };
-  }
-
-  /**
-   * Clear the cached sites data
-   * Forces the next getSites() call to fetch fresh data from the API
-   */
-  public clearCache(): void {
-    this.cache = null;
-    this.cacheTimestamp = 0;
   }
 }

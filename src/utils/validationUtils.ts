@@ -9,7 +9,7 @@
  * They return boolean values indicating validation success or failure.
  */
 
-import { ISite, SiteId, WebId } from "../types/Site";
+import { ISite, SiteId } from "../types/Site";
 import { IUserSettings } from "../services/SettingsService";
 
 /**
@@ -42,11 +42,8 @@ export function isNonEmptyString(value: unknown): value is string {
  * - title: string (can be empty)
  * - url: non-empty string
  *
- * Optional properties (not validated):
+ * Optional properties:
  * - description: string | undefined
- * - iconUrl: string | undefined
- * - webId: WebId | undefined
- * - siteCollectionUrl: string | undefined
  *
  * @param site - The value to validate
  * @returns true if the value is a valid site object, false otherwise
@@ -95,7 +92,9 @@ export function isValidSite(site: unknown): site is ISite {
     return false;
   }
 
-  return true;
+  return (
+    siteObj.description === undefined || typeof siteObj.description === "string"
+  );
 }
 
 /**
@@ -242,24 +241,6 @@ export function isValidStringArray(value: unknown): value is string[] {
 }
 
 /**
- * Validates if a value is a function
- *
- * @param value - The value to validate
- * @returns true if the value is a function, false otherwise
- *
- * @example
- * ```typescript
- * isValidFunction(() => {}); // Returns: true
- * isValidFunction('not a function'); // Returns: false
- * ```
- */
-export function isValidFunction(
-  value: unknown
-): value is (...args: unknown[]) => unknown {
-  return typeof value === "function";
-}
-
-/**
  * Type guard to check if a string is a valid SiteId
  *
  * Validates that the value is a non-empty string that can be safely used as a SiteId.
@@ -275,27 +256,7 @@ export function isValidFunction(
  * }
  * ```
  */
-export function isValidSiteIdCandidate(value: unknown): value is string {
-  return typeof value === "string" && value.length > 0;
-}
-
-/**
- * Type guard to check if a string is a valid WebId
- *
- * Validates that the value is a non-empty string that can be safely used as a WebId.
- * This is used before creating branded WebId types to ensure type safety.
- *
- * @param value - The value to validate
- * @returns true if the value is a valid WebId candidate, false otherwise
- *
- * @example
- * ```typescript
- * if (isValidWebIdCandidate(webIdString)) {
- *   const webId = webIdString as WebId; // Safe assertion
- * }
- * ```
- */
-export function isValidWebIdCandidate(value: unknown): value is string {
+function isValidSiteIdCandidate(value: unknown): value is string {
   return typeof value === "string" && value.length > 0;
 }
 
@@ -304,8 +265,7 @@ export function isValidWebIdCandidate(value: unknown): value is string {
  *
  * Validates the input and creates a SiteId branded type. Returns an empty
  * SiteId if validation fails. This function provides type safety by ensuring
- * only validated strings are used as SiteId, preventing accidental mixing
- * with WebId or other string types.
+ * only validated strings are used as SiteId.
  *
  * @param value - The string value to convert to SiteId
  * @returns A SiteId branded type (empty string if validation fails)
@@ -321,28 +281,4 @@ export function isValidWebIdCandidate(value: unknown): value is string {
  */
 export function createSiteId(value: string): SiteId {
   return (isValidSiteIdCandidate(value) ? value : "") as SiteId;
-}
-
-/**
- * Safely creates a WebId branded type from a string
- *
- * Validates the input and creates a WebId branded type. Returns undefined
- * if validation fails. This function provides type safety by ensuring
- * only validated strings are used as WebId, preventing accidental mixing
- * with SiteId or other string types.
- *
- * @param value - The string value to convert to WebId
- * @returns A WebId branded type or undefined if validation fails
- *
- * @example
- * ```typescript
- * const webId = createWebId('12345678-1234-1234-1234-123456789012');
- * // Returns: WebId type
- *
- * const invalidId = createWebId('');
- * // Returns: undefined
- * ```
- */
-export function createWebId(value: string): WebId | undefined {
-  return isValidWebIdCandidate(value) ? (value as WebId) : undefined;
 }

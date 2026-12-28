@@ -1,8 +1,8 @@
 /**
- * Shared localStorage utility functions
+ * Shared browser storage utility functions
  *
- * Provides safe, consistent localStorage operations with error handling.
- * These utilities handle common localStorage errors (QuotaExceededError, access denied, etc.)
+ * Provides safe, consistent storage operations with error handling.
+ * These utilities handle common storage errors (QuotaExceededError, access denied, etc.)
  * and provide consistent error logging.
  */
 
@@ -10,14 +10,17 @@ import { logError } from "./errorUtils";
 
 const LOG_SOURCE = "storageUtils";
 
+type StorageArea = "localStorage" | "sessionStorage";
+
 /**
- * Safely get an item from localStorage
+ * Safely get an item from browser storage
  *
- * Retrieves a value from localStorage and parses it as JSON. Returns undefined if the
+ * Retrieves a value from browser storage and parses it as JSON. Returns undefined if the
  * item doesn't exist or if an error occurs during retrieval or parsing.
  *
- * @param key - The localStorage key to retrieve
- * @returns Parsed value from localStorage, or undefined if not found or on error
+ * @param key - The storage key to retrieve
+ * @param area - Storage to read from (default: localStorage)
+ * @returns Parsed value from storage, or undefined if not found or on error
  * @throws Never throws - returns undefined on error (errors are caught and logged)
  *
  * @example
@@ -36,9 +39,12 @@ const LOG_SOURCE = "storageUtils";
  * }
  * ```
  */
-export function getStorageItem<T>(key: string): T | undefined {
+export function getStorageItem<T>(
+  key: string,
+  area: StorageArea = "localStorage"
+): T | undefined {
   try {
-    const stored = localStorage.getItem(key);
+    const stored = window[area].getItem(key);
     if (!stored) {
       return undefined;
     }
@@ -50,13 +56,14 @@ export function getStorageItem<T>(key: string): T | undefined {
 }
 
 /**
- * Safely set an item in localStorage
+ * Safely set an item in browser storage
  *
- * Stores a value in localStorage as JSON. Handles errors like QuotaExceededError
+ * Stores a value in browser storage as JSON. Handles errors like QuotaExceededError
  * and logs them appropriately.
  *
- * @param key - The localStorage key to store the value under
+ * @param key - The storage key to store the value under
  * @param value - The value to store (will be JSON stringified)
+ * @param area - Storage to write to (default: localStorage)
  * @returns true if successful, false if an error occurred
  * @throws Never throws - returns false on error (errors are caught and logged)
  *
@@ -81,10 +88,14 @@ export function getStorageItem<T>(key: string): T | undefined {
  * }
  * ```
  */
-export function setStorageItem<T>(key: string, value: T): boolean {
+export function setStorageItem<T>(
+  key: string,
+  value: T,
+  area: StorageArea = "localStorage"
+): boolean {
   try {
     const serialized = JSON.stringify(value);
-    localStorage.setItem(key, serialized);
+    window[area].setItem(key, serialized);
     return true;
   } catch (error: unknown) {
     const errorMessage =

@@ -13,10 +13,6 @@ const LOG_SOURCE = "ErrorBoundary";
 interface IErrorBoundaryProps {
   /** Child components to render */
   children: React.ReactNode;
-  /** Optional fallback UI to display when an error occurs */
-  fallback?: React.ReactNode;
-  /** Optional callback when an error is caught */
-  onError?: (error: Error, errorInfo: React.ErrorInfo) => void;
 }
 
 /**
@@ -82,11 +78,6 @@ export class ErrorBoundary extends React.Component<
       error,
       errorInfo,
     });
-
-    // Call optional error callback
-    if (this.props.onError) {
-      this.props.onError(error, errorInfo);
-    }
   }
 
   /**
@@ -102,12 +93,6 @@ export class ErrorBoundary extends React.Component<
 
   render(): React.ReactNode {
     if (this.state.hasError) {
-      // Use custom fallback if provided
-      if (this.props.fallback) {
-        return this.props.fallback;
-      }
-
-      // Default fallback UI
       return (
         <MessageBar messageBarType={MessageBarType.error} isMultiline>
           <strong>Something went wrong</strong>

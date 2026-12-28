@@ -11,7 +11,7 @@
 SharePoint Framework (SPFx) extension by [Helvety](https://helvety.com) for browsing, searching, and favoriting SharePoint Online sites across your tenant. The extension displays a "Sites available to you" button in the top placeholder, which opens a panel with a searchable list of up to 500 SharePoint sites the current user can access.
 
 - **100% Free** - Fully free for all users, with no paid tiers and no tenant-based limits.
-- **Privacy First** - All data processing happens client-side. Favorites and settings stay in browser `localStorage`, and the extension only calls the SharePoint Search API for site discovery. See the [Privacy Policy](https://helvety.com/privacy).
+- **Privacy First** - All data processing happens client-side. Favorites and settings stay in browser `localStorage`, the sites list is kept in `sessionStorage` for up to 5 minutes, and the extension only calls the SharePoint Search API for site discovery. See the [Privacy Policy](https://helvety.com/privacy).
 - **Product page:** [helvety.com/solutions/helvety-spo-explorer](https://helvety.com/solutions/helvety-spo-explorer)
 
 ## Screenshots
@@ -56,7 +56,7 @@ The screenshots show sample sites.
   - Open sites in new tab vs current tab
 - **About Tab** - App description (including permission-context note), contact (contact@helvety.com), links, version and build date
 - **SharePoint Search API** - Uses SharePoint Search API to fetch up to 500 sites the user has access to (no additional permissions required)
-- **Performance Optimized** - 5-minute caching, React.memo optimizations, and efficient rendering
+- **Performance Optimized** - 5-minute caching per browser tab, React.memo optimizations, and efficient rendering
 - **Accessibility** - Full keyboard use (arrow keys, Home, and End move through the sites, Enter opens one, Tab reaches its buttons), ARIA labels, and screen reader support
 - **Theme Aware** - Automatically adapts to SharePoint light/dark themes
 - **Error Handling** - Comprehensive error handling with user-friendly messages
@@ -72,6 +72,8 @@ The screenshots show sample sites.
 **Note:** When deployed tenant-wide, the extension does **not** appear in "Add an app" / Site contents—it is activated on all sites by the Tenant Wide Extensions list. Allow up to ~20 minutes after first deployment for it to appear everywhere.
 
 **Where the extension appears:** "Add to all sites" means the extension is *registered* for all sites, but it **only renders** on pages that support the Top placeholder. It appears on **modern site home pages** and other modern pages that use the standard SharePoint shell (e.g. `https://tenant.sharepoint.com/sites/SiteName`). It does **not** appear on classic SharePoint pages, modern list or library views when opened directly, or some modern application pages (e.g. Site Contents). So the button shows on "all sites" when you are viewing such a supported page.
+
+**Supported cloud:** The extension supports the Microsoft 365 commercial cloud (`*.sharepoint.com`).
 
 ## Download
 
@@ -115,9 +117,9 @@ This application is built with performance and code quality in mind:
 - **Service Layer Architecture** - Separated business logic into services for maintainability
 - **Custom Hooks** - Reusable React hooks for common patterns (sites, favorites, settings)
 - **Type Safety** - Comprehensive TypeScript types with explicit return types throughout
-- **Error Handling** - Centralized error handling with unified patterns, error categorization, and user-friendly messages
-- **Performance Optimizations** - React.memo with custom comparison functions, useCallback, and useMemo
-- **Caching Strategy** - 5-minute in-memory cache for site data to reduce API calls
+- **Error Handling** - User-friendly messages for permission, network, and throttling errors, with technical details in the log
+- **Performance Optimizations** - React.memo, useCallback, and useMemo
+- **Caching Strategy** - 5-minute `sessionStorage` cache for site data, per user and browser tab, to reduce API calls; the refresh button bypasses it
 - **SharePoint Search Integration** - Uses SharePoint Search API for reliable and consistent site discovery across tenants
 - **Code Organization** - Modular architecture with extracted utilities, shared service patterns, and reusable components
 - **Accessibility** - Full keyboard use (arrow keys, Home, and End move through the sites, Enter opens one, Tab reaches its buttons), ARIA labels, and screen reader support

@@ -1,18 +1,13 @@
 /**
- * Branded type for Site ID to prevent mixing with Web ID
+ * Branded type for Site ID to prevent mixing with other strings
  */
 export type SiteId = string & { readonly __brand: "SiteId" };
-
-/**
- * Branded type for Web ID to prevent mixing with Site ID
- */
-export type WebId = string & { readonly __brand: "WebId" };
 
 /**
  * SharePoint site information
  */
 export interface ISite {
-  /** Site ID (branded type to prevent mixing with Web ID) */
+  /** Site ID */
   id: SiteId;
   /** Site title/name */
   title: string;
@@ -20,18 +15,20 @@ export interface ISite {
   url: string;
   /** Site description */
   description?: string;
-  /** Site icon URL */
-  iconUrl?: string;
-  /** Web ID (branded type to prevent mixing with Site ID) */
-  webId?: WebId;
-  /** Site collection URL */
-  siteCollectionUrl?: string;
+}
+
+/**
+ * Sites returned by the search and how many the search found in total
+ */
+export interface ISitesResult {
+  sites: ISite[];
+  totalRows: number;
 }
 
 /**
  * SharePoint search result cell
  */
-export interface ISearchResultCell {
+interface ISearchResultCell {
   Key: string;
   Value: string;
 }
