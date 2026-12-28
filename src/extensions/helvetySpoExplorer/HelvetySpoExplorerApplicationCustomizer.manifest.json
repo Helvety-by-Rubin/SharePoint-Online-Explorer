@@ -4,7 +4,7 @@
   "alias": "HelvetySpoExplorerApplicationCustomizer",
   "componentType": "Extension",
   "extensionType": "ApplicationCustomizer",
-  "version": "2.3.0.7",
+  "version": "2.3.0.8",
   "manifestVersion": 2,
   "requiresCustomScript": false
 }

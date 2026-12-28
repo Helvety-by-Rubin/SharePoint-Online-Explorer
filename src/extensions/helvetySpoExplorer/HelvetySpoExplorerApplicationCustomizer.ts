@@ -209,6 +209,16 @@ export default class HelvetySpoExplorerApplicationCustomizer extends BaseApplica
       "--helvety-sites-row-hover",
       semanticColors?.bodyBackgroundChecked ?? "rgba(128, 128, 128, 0.12)"
     );
+    // SharePoint does not define these itself. The search highlight, the row
+    // focus outline, and the error button use them.
+    rootStyle.setProperty(
+      "--sp-color-themePrimary",
+      semanticColors?.primaryButtonBackground ?? "#0078d4"
+    );
+    rootStyle.setProperty(
+      "--sp-color-white",
+      semanticColors?.primaryButtonText ?? "#ffffff"
+    );
   }
 
   private _unmountReactRoot(): void {

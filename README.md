@@ -77,12 +77,12 @@ The screenshots show sample sites.
 
 ## Download
 
-The packaged SharePoint solution (`.sppkg`) is published on [GitHub Releases](https://github.com/Helvety-by-Rubin/SharePoint-Online-Explorer/releases/latest). Download `helvety-spo-explorer-2.3.0.7.sppkg` from the latest release and upload it to your tenant App Catalog as described below.
+The packaged SharePoint solution (`.sppkg`) is published on [GitHub Releases](https://github.com/Helvety-by-Rubin/SharePoint-Online-Explorer/releases/latest). Download `helvety-spo-explorer-2.3.0.8.sppkg` from the latest release and upload it to your tenant App Catalog as described below.
 
 ## Deployment
 
 - **First-time setup:** Upload the solution package to your **tenant** App Catalog (not a site collection app catalog). When enabling the app, check **"Enable this app and add it to all sites"** so the extension runs on all sites. Propagation can take up to about 20 minutes.
-- **Updates:** When deploying a newer package version, you can leave "Add to all sites" **unchecked** to avoid duplicate entries in Tenant Wide Extensions; the existing registration will continue to use the updated assets. If you see duplicate entries, remove them from the App Catalog → Site contents → **Tenant Wide Extensions** list.
+- **Updates:** Upload the newer package under the same file name as the one in the App Catalog, so it replaces the old version. When enabling it, keep **"Enable this app and add it to all sites"** selected: "Only enable this app" turns off "Added to all sites". The existing entry in Tenant Wide Extensions is kept. If you do see duplicate entries, remove them from the App Catalog → Site contents → **Tenant Wide Extensions** list.
 - **Verification:** In the App Catalog site, go to Site contents → **Tenant Wide Extensions** to confirm an entry for "HelvetySpoExplorer" exists.
 
 **App Catalog listing:** Title, icon, description, and screenshots in the App Catalog come from `config/package-solution.json` and assets in `sharepoint/assets/` (currently the icon `appicon-96.png`, 96×96; no screenshots are set). After uploading the `.sppkg`, set **Support URL** (and **Publisher** if it is still blank) once in the app’s details in the App Catalog UI—these are not in the manifest.
@@ -148,6 +148,7 @@ See [LICENSE](./LICENSE) for the full legal text.
 
 | Version | Date             | Comments                    |
 | ------- | ---------------- | --------------------------- |
+| 2.3.0.8 | December 28, 2026 | Search matches are highlighted in the colors of the site's theme, and site rows show their keyboard focus in that color; corrected the update instructions |
 | 2.3.0.7 | December 28, 2026 | A failed load shows the reason and a Refresh button; sites are kept for 5 minutes per browser tab; a notice appears when more than 500 sites are found; styles no longer affect SharePoint's own buttons |
 | 2.3.0.6 | December 22, 2026 | Arrow keys, Home, and End move through the sites; Enter on a favorite or new-tab button no longer opens the site; opening a site in a new tab no longer also changes the current tab; App Catalog title is now SPO Explorer |
 | 2.3.0.5 | December 22, 2026 | Favorites and settings no longer expire 180 days after the last change |
