@@ -1,8 +1,6 @@
 import { ISite } from "../types/Site";
 
-/**
- * Site utility functions
- */
+const titleCollator = new Intl.Collator(undefined, { sensitivity: "base" });
 
 /**
  * Sort sites alphabetically by title (case-insensitive)
@@ -18,7 +16,7 @@ import { ISite } from "../types/Site";
  *
  * @param sites - Array of sites to sort
  * @returns New array with sites sorted alphabetically by title
- * @throws Never throws - localeCompare is safe, defensive checks prevent errors
+ * @throws Never throws - the collator handles strings, defensive checks prevent errors
  *
  * @example
  * ```typescript
@@ -45,6 +43,6 @@ export function sortSitesAlphabetically(sites: ISite[]): ISite[] {
 
     // Use 'base' sensitivity for case-insensitive comparison
     // This treats 'A' and 'a' as equivalent for sorting purposes
-    return titleA.localeCompare(titleB, undefined, { sensitivity: "base" });
+    return titleCollator.compare(titleA, titleB);
   });
 }

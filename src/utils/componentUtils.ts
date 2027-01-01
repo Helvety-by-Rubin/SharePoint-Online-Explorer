@@ -45,63 +45,15 @@ export function useSiteUrlLower(siteUrl: string): string {
   return React.useMemo((): string => siteUrl.toLowerCase(), [siteUrl]);
 }
 
-/**
- * Checks if a site matches search criteria
- *
- * Performs a case-insensitive search across the site's title, description, and URL.
- * Returns true if any of these fields contain the search text.
- *
- * Input validation:
- * - Validates site is a valid object
- * - Validates searchText is a string
- * - Handles null/undefined values safely
- *
- * @param site - The site to check
- * @param searchText - The search text (will be lowercased internally)
- * @returns true if the site matches the search criteria, false otherwise
- * @throws Never throws - returns false on invalid input
- *
- * @example
- * ```typescript
- * const filteredSites = sites.filter(site => siteMatchesSearch(site, 'sharepoint'));
- * // Returns all sites with 'sharepoint' in title, description, or URL
- * ```
- */
-export function siteMatchesSearch(site: ISite, searchText: string): boolean {
-  // Validate inputs with defensive checks
-  if (!site || typeof site !== "object" || site === null) {
-    return false;
-  }
-
-  if (typeof searchText !== "string") {
-    return false;
-  }
-
-  // Empty search matches all sites
-  if (!searchText.trim()) {
-    return true;
-  }
-
-  const searchLower: string = searchText.toLowerCase();
-
-  // Validate site properties exist and are strings before searching
-  // Use optional chaining and type guards for safe property access
-  const titleMatch: boolean =
-    typeof site.title === "string" &&
-    site.title.length > 0 &&
-    site.title.toLowerCase().includes(searchLower);
-
-  const descriptionMatch: boolean =
-    typeof site.description === "string" &&
-    site.description.length > 0 &&
-    site.description.toLowerCase().includes(searchLower);
-
-  const urlMatch: boolean =
-    typeof site.url === "string" &&
-    site.url.length > 0 &&
-    site.url.toLowerCase().includes(searchLower);
-
-  return titleMatch || descriptionMatch || urlMatch;
+/** Match a trimmed, lowercase query against the site's searchable fields. */
+export function siteMatchesSearch(site: ISite, query: string): boolean {
+  return (
+    (typeof site.title === "string" &&
+      site.title.toLowerCase().includes(query)) ||
+    (typeof site.description === "string" &&
+      site.description.toLowerCase().includes(query)) ||
+    (typeof site.url === "string" && site.url.toLowerCase().includes(query))
+  );
 }
 
 /**

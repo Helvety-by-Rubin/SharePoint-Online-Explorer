@@ -83,52 +83,34 @@ export const SitesList: React.FC<ISitesListProps> = React.memo(
       string | undefined
     >(undefined);
 
-    // Filter sites based on search text (searches title, description, and URL)
-    const filteredSites = React.useMemo((): ISite[] => {
-      if (!searchQuery) {
-        return sites;
-      }
+    // Filtering and partitioning preserve title order across searches and favorite changes.
+    const alphabeticalSites = React.useMemo(
+      (): ISite[] => sortSitesAlphabetically(sites),
+      [sites]
+    );
 
-      return sites.filter((site: ISite): boolean =>
-        siteMatchesSearch(site, searchQuery)
-      );
-    }, [sites, searchQuery]);
-
-    /**
-     * Separates and sorts sites: favorites first, then regular sites
-     *
-     * Both groups are sorted alphabetically by title.
-     *
-     * @returns Object containing sorted sites array and count of favorite sites
-     */
     const { sortedSites, favoriteCount } = React.useMemo((): {
       sortedSites: ISite[];
       favoriteCount: number;
     } => {
-      const favoriteSitesList: ISite[] = [];
-      const regularSites: ISite[] = [];
-
-      // Separate sites into favorites and regular
-      filteredSites.forEach((site: ISite): void => {
-        if (favoriteSites.has(site.url.toLowerCase())) {
-          favoriteSitesList.push(site);
-        } else {
-          regularSites.push(site);
+      const favorites: ISite[] = [];
+      const regular: ISite[] = [];
+      const query = searchQuery.toLowerCase();
+      for (const site of alphabeticalSites) {
+        if (query && !siteMatchesSearch(site, query)) {
+          continue;
         }
-      });
-
-      // Sort favorite sites alphabetically by title (case-insensitive)
-      const sortedFavoriteSites: ISite[] =
-        sortSitesAlphabetically(favoriteSitesList);
-
-      // Sort regular sites alphabetically by title (case-insensitive)
-      const sortedRegularSites: ISite[] = sortSitesAlphabetically(regularSites);
-
+        if (favoriteSites.has(site.url.toLowerCase())) {
+          favorites.push(site);
+        } else {
+          regular.push(site);
+        }
+      }
       return {
-        sortedSites: [...sortedFavoriteSites, ...sortedRegularSites],
-        favoriteCount: sortedFavoriteSites.length,
+        sortedSites: favorites.concat(regular),
+        favoriteCount: favorites.length,
       };
-    }, [filteredSites, favoriteSites]);
+    }, [alphabeticalSites, favoriteSites, searchQuery]);
 
     /**
      * Highlights matching text in search results using the utility function
