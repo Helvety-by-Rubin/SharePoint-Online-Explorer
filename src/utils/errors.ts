@@ -2,8 +2,8 @@
  * Error with a message that can be shown to the user
  */
 export class AppError extends Error {
-  /** Technical cause, for logging only */
-  public readonly originalError?: unknown;
+  /** Only fixed diagnostic text or numeric status, never response bodies or exceptions */
+  public readonly originalError?: string;
 
   /**
    * Creates a new AppError instance
@@ -11,7 +11,7 @@ export class AppError extends Error {
    * @param message - User-friendly error message
    * @param originalError - Technical cause of this error (optional)
    */
-  constructor(message: string, originalError?: unknown) {
+  constructor(message: string, originalError?: string) {
     super(message);
     // Required for instanceof to work with the ES5 compile target
     Object.setPrototypeOf(this, AppError.prototype);

@@ -30,12 +30,11 @@ export function normalizeUserId(userId: string, logSource?: string): string {
   }
 
   if (logSource) {
-    const errorMessage: string = formatValidationErrorMessage(
-      "userId",
-      "normalizeUserId",
-      userId
+    logWarning(
+      logSource,
+      "Invalid user ID, storage disabled",
+      "normalizeUserId"
     );
-    logWarning(logSource, `${errorMessage}, using default`, "normalizeUserId");
   }
 
   return DEFAULT_USER_ID;
@@ -44,20 +43,23 @@ export function normalizeUserId(userId: string, logSource?: string): string {
 /**
  * Generates a storage key for user-specific data
  *
- * Creates a consistent storage key pattern: `{prefix}-{userId}`.
+ * Creates a consistent storage key pattern with a host, schema version, prefix and user hash.
  * This ensures consistent key generation across services.
  *
  * @param prefix - The storage key prefix (e.g., STORAGE_KEYS.FAVORITES_PREFIX)
  * @param userId - The user ID
- * @returns Storage key string
+ * @returns Storage key, or undefined without a user
  *
  * @example
  * ```typescript
  * const key = generateStorageKey(STORAGE_KEYS.FAVORITES_PREFIX, userId);
- * // Returns: 'helvety-spo-favorites-user@domain.com'
  * ```
  */
-export function generateStorageKey(prefix: string, userId: string): string {
+export function generateStorageKey(
+  prefix: string,
+  userId: string
+): string | undefined {
+  if (userId === DEFAULT_USER_ID || !isValidUserId(userId)) return undefined;
   const host =
     typeof window !== "undefined" && window.location?.hostname
       ? window.location.hostname.toLowerCase()
@@ -91,31 +93,6 @@ function hashUserIdentifier(value: string): string {
 }
 
 /**
- * Formats a standardized validation error message
- *
- * Creates consistent validation error messages across all services.
- *
- * @param valueName - Name of the value that failed validation
- * @param operationName - Name of the operation where validation failed
- * @param value - The invalid value (optional, for logging)
- * @returns Formatted error message
- *
- * @example
- * ```typescript
- * const message = formatValidationErrorMessage('URL', 'addFavorite', url);
- * // Returns: "Invalid URL provided to addFavorite: <url>"
- * ```
- */
-function formatValidationErrorMessage(
-  valueName: string,
-  operationName: string,
-  value?: unknown
-): string {
-  const valueStr: string = value !== undefined ? `: ${String(value)}` : "";
-  return `Invalid ${valueName} provided to ${operationName}${valueStr}`;
-}
-
-/**
  * Validates and handles invalid input with consistent error handling pattern
  *
  * Common pattern used across services for validating inputs, logging errors,
@@ -126,7 +103,6 @@ function formatValidationErrorMessage(
  * @param logSource - Source identifier for logging
  * @param operationName - Name of the operation (for error messages)
  * @param valueName - Name of the value (for error messages)
- * @param value - The invalid value (optional, for logging)
  * @returns true if input is valid, false otherwise
  *
  * @example
@@ -137,8 +113,7 @@ function formatValidationErrorMessage(
  *   validationResult.isValid,
  *   'FavoriteService',
  *   'addFavorite',
- *   'URL',
- *   url
+ *   'URL'
  * )) {
  *   return; // Early return on invalid input
  * }
@@ -158,18 +133,13 @@ export function validateAndHandleInvalidInput(
   isValid: boolean,
   logSource: string,
   operationName: string,
-  valueName: string,
-  value?: unknown
+  valueName: string
 ): boolean {
   if (isValid) {
     return true;
   }
 
-  const errorMessage: string = formatValidationErrorMessage(
-    valueName,
-    operationName,
-    value
-  );
+  const errorMessage: string = `Invalid ${valueName} provided to ${operationName}`;
   logWarning(logSource, errorMessage, operationName);
   return false;
 }

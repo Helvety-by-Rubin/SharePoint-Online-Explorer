@@ -39,7 +39,7 @@ interface IStoredFavoritesRecord {
  * - Duplicate favorites: Automatically prevented (no duplicates stored)
  * - localStorage errors: Logged but operation continues (graceful degradation)
  * - Corrupted storage data: Validated and filtered (invalid entries removed)
- * - Empty user ID: Normalized to DEFAULT_USER_ID
+ * - Empty user ID: Browser storage disabled
  *
  * @example
  * ```typescript
@@ -82,7 +82,7 @@ export class FavoriteService {
   /**
    * Get the storage key for the current user's favorites
    */
-  private getStorageKey(): string {
+  private getStorageKey(): string | undefined {
     return generateStorageKey(STORAGE_KEYS.FAVORITES_PREFIX, this.userId);
   }
 
@@ -112,6 +112,7 @@ export class FavoriteService {
    */
   public getFavorites(): string[] {
     const key = this.getStorageKey();
+    if (!key) return [];
     const storedValue = getStorageItem<unknown>(key);
 
     if (this.isStoredFavoritesRecord(storedValue)) {
@@ -162,8 +163,7 @@ export class FavoriteService {
         validationResult.isValid,
         "FavoriteService",
         "addFavorite",
-        "URL",
-        url
+        "URL"
       )
     ) {
       return;
@@ -201,8 +201,7 @@ export class FavoriteService {
         validationResult.isValid,
         "FavoriteService",
         "removeFavorite",
-        "URL",
-        url
+        "URL"
       )
     ) {
       return;
@@ -303,6 +302,7 @@ export class FavoriteService {
     }
 
     const key = this.getStorageKey();
+    if (!key) return;
     const record: IStoredFavoritesRecord = {
       schemaVersion: STORAGE_SCHEMA.VERSION,
       updatedAt: Date.now(),
@@ -332,6 +332,7 @@ export class FavoriteService {
 
   private migrateLegacyStorageKeyIfPresent(): void {
     const key = this.getStorageKey();
+    if (!key) return;
     const legacyKey = generateLegacyStorageKey(
       STORAGE_KEYS.FAVORITES_PREFIX,
       this.userId

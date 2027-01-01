@@ -57,7 +57,7 @@ interface IStoredSettingsRecord {
  * - Corrupted storage data: Validated and filtered (invalid data replaced with defaults)
  * - Partial settings: Merged with defaults (missing properties added)
  * - localStorage errors: Logged but operation continues (graceful degradation)
- * - Empty user ID: Normalized to DEFAULT_USER_ID
+ * - Empty user ID: Browser storage disabled
  *
  * @example
  * ```typescript
@@ -104,7 +104,7 @@ export class SettingsService {
   /**
    * Get the storage key for the current user
    */
-  private getStorageKey(): string {
+  private getStorageKey(): string | undefined {
     return generateStorageKey(STORAGE_KEYS.SETTINGS_PREFIX, this.userId);
   }
 
@@ -134,6 +134,7 @@ export class SettingsService {
    */
   public getSettings(): IUserSettings {
     const key = this.getStorageKey();
+    if (!key) return { ...DEFAULT_SETTINGS };
     const storedValue = getStorageItem<unknown>(key);
 
     if (this.isStoredSettingsRecord(storedValue)) {
@@ -229,6 +230,7 @@ export class SettingsService {
     }
 
     const key = this.getStorageKey();
+    if (!key) return;
     const record: IStoredSettingsRecord = {
       schemaVersion: STORAGE_SCHEMA.VERSION,
       updatedAt: Date.now(),
@@ -258,6 +260,7 @@ export class SettingsService {
 
   private migrateLegacyStorageKeyIfPresent(): void {
     const key = this.getStorageKey();
+    if (!key) return;
     const legacyKey = generateLegacyStorageKey(
       STORAGE_KEYS.SETTINGS_PREFIX,
       this.userId

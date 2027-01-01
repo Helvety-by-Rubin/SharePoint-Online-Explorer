@@ -49,12 +49,7 @@ export default class HelvetySpoExplorerApplicationCustomizer extends BaseApplica
   private _hasBeenDisposed: boolean = false;
 
   public onInit(): Promise<void> {
-    const webUrl = this.context.pageContext?.web?.absoluteUrl;
-    const siteUrl = this.context.pageContext?.site?.absoluteUrl;
-    Log.info(
-      LOG_SOURCE,
-      `Initialized ${strings.Title}${webUrl ? ` - Web: ${webUrl}` : ""}${siteUrl ? `, Site: ${siteUrl}` : ""}`
-    );
+    Log.info(LOG_SOURCE, `Initialized ${strings.Title}`);
 
     try {
       // Check if placeholder provider is available

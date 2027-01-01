@@ -11,7 +11,7 @@
 SharePoint Framework (SPFx) extension by [Helvety](https://helvety.com) for browsing, searching, and favoriting SharePoint Online sites across your tenant. The extension displays a "Sites available to you" button in the top placeholder, which opens a panel with a searchable list of up to 500 SharePoint sites the current user can access.
 
 - **100% Free** - Fully free for all users, with no paid tiers and no tenant-based limits.
-- **Privacy First** - All data processing happens client-side. Favorites and settings stay in browser `localStorage`, the sites list is kept in `sessionStorage` for up to 5 minutes, and the extension only calls the SharePoint Search API for site discovery. See the [Privacy Policy](https://helvety.com/privacy).
+- **Privacy First** - All data processing happens client-side. Favorites and settings stay in browser `localStorage`, the sites list is stored in `sessionStorage` and reused for up to 5 minutes, and the extension only calls the SharePoint Search API for site discovery. See the [Privacy Policy](https://helvety.com/privacy).
 - **Product page:** [helvety.com/solutions/helvety-spo-explorer](https://helvety.com/solutions/helvety-spo-explorer)
 
 ## Screenshots
@@ -117,9 +117,9 @@ This application is built with performance and code quality in mind:
 - **Service Layer Architecture** - Separated business logic into services for maintainability
 - **Custom Hooks** - Reusable React hooks for common patterns (sites, favorites, settings)
 - **Type Safety** - Comprehensive TypeScript types with explicit return types throughout
-- **Error Handling** - User-friendly messages for permission, network, and throttling errors, with technical details in the log
+- **Error Handling** - User-friendly messages for permission, network, and throttling errors, with operation names and HTTP status codes in diagnostics. The extension omits raw exceptions, response bodies, site URLs and login names
 - **Performance Optimizations** - React.memo, useCallback, and useMemo
-- **Caching Strategy** - 5-minute `sessionStorage` cache for site data, per user and browser tab, to reduce API calls; the refresh button bypasses it
+- **Caching Strategy** - 5-minute `sessionStorage` cache for site data, per user and browser tab, to reduce API calls; refresh discards the previous entry before requesting new results. Without a login name, the extension skips browser storage for sites, favorites and settings
 - **SharePoint Search Integration** - Uses SharePoint Search API for reliable and consistent site discovery across tenants
 - **Code Organization** - Modular architecture with extracted utilities, shared service patterns, and reusable components
 - **Accessibility** - Full keyboard use (arrow keys, Home, and End move through the sites, Enter opens one, Tab reaches its buttons), ARIA labels, and screen reader support

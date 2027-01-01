@@ -50,7 +50,7 @@ export function getStorageItem<T>(
     }
     return JSON.parse(stored) as T;
   } catch (error: unknown) {
-    logError(LOG_SOURCE, error, `Error getting storage item: ${key}`);
+    logError(LOG_SOURCE, error, "Error getting storage item");
     return undefined;
   }
 }
@@ -100,19 +100,20 @@ export function setStorageItem<T>(
   } catch (error: unknown) {
     const errorMessage =
       error instanceof Error && error.name === "QuotaExceededError"
-        ? `Storage quota exceeded - cannot save item: ${key}`
-        : `Error saving storage item: ${key}`;
+        ? "Storage quota exceeded - cannot save item"
+        : "Error saving storage item";
     logError(LOG_SOURCE, error, errorMessage);
     return false;
   }
 }
 
 /**
- * Safely remove an item from localStorage
+ * Safely remove an item from browser storage
  *
- * Removes a value from localStorage. Handles errors gracefully.
+ * Removes a value from browser storage. Handles errors gracefully.
  *
- * @param key - The localStorage key to remove
+ * @param key - The storage key to remove
+ * @param area - Storage to remove from
  * @returns true if successful, false if an error occurred
  * @throws Never throws - returns false on error (errors are caught and logged)
  *
@@ -121,12 +122,15 @@ export function setStorageItem<T>(
  * removeStorageItem('my-settings');
  * ```
  */
-export function removeStorageItem(key: string): boolean {
+export function removeStorageItem(
+  key: string,
+  area: StorageArea = "localStorage"
+): boolean {
   try {
-    localStorage.removeItem(key);
+    window[area].removeItem(key);
     return true;
   } catch (error: unknown) {
-    logError(LOG_SOURCE, error, `Error removing storage item: ${key}`);
+    logError(LOG_SOURCE, error, "Error removing storage item");
     return false;
   }
 }

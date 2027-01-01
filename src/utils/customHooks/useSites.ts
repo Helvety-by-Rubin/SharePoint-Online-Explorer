@@ -2,7 +2,7 @@ import * as React from "react";
 import { ApplicationCustomizerContext } from "@microsoft/sp-application-base";
 import { SiteService } from "../../services/SiteService";
 import { ISite } from "../../types/Site";
-import { logError, extractErrorMessage } from "../errorUtils";
+import { logError } from "../errorUtils";
 import { navigateToSite as navigateToSiteUtil } from "../navigationUtils";
 import { isValidSite, isNonEmptyString } from "../validationUtils";
 import { AppError } from "../errors";
@@ -112,7 +112,7 @@ export function useSites(
       } catch (err: unknown) {
         const cause: string =
           err instanceof AppError && err.originalError
-            ? ` (${extractErrorMessage(err.originalError)})`
+            ? ` (${err.originalError})`
             : "";
         logError(LOG_SOURCE, err, `Error fetching sites from API${cause}`);
         setError(
@@ -168,7 +168,7 @@ export function useSites(
       logError(
         LOG_SOURCE,
         new Error("Invalid site provided to selectSite"),
-        `Site: ${JSON.stringify(site)}`
+        "Invalid site selection"
       );
       return;
     }
@@ -187,7 +187,7 @@ export function useSites(
         logError(
           LOG_SOURCE,
           new Error("Invalid URL provided to navigateToSite"),
-          `URL: ${String(url)}`
+          "Invalid site navigation"
         );
         return;
       }

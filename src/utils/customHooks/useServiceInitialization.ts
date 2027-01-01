@@ -19,7 +19,6 @@ import * as React from "react";
 import { DEFAULT_USER_ID } from "../constants";
 import { isValidUserId } from "../validationUtils";
 import { logError } from "../errorUtils";
-import { formatErrorContext } from "../errorHandlingUtils";
 
 /**
  * Options for service initialization
@@ -136,14 +135,7 @@ export function useServiceInitialization<TService>(
       serviceRef.current = createServiceRef.current(normalizedUserId);
       onInitializedRef.current?.(serviceRef.current);
     } catch (error: unknown) {
-      logError(
-        logSource,
-        error,
-        formatErrorContext(
-          `Error initializing ${serviceName}`,
-          normalizedUserId
-        )
-      );
+      logError(logSource, error, `Error initializing ${serviceName}`);
     }
 
     // Call onInitializationFailed callback if initialization failed (using ref to get latest version)

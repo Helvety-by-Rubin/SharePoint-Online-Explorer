@@ -59,7 +59,7 @@ export function useSettings(userId: string): IUseSettingsReturn {
             logError(
               LOG_SOURCE,
               new Error("Invalid settings loaded from storage"),
-              `User: ${userId}`
+              "Invalid stored settings"
             );
             setSettings({ ...DEFAULT_SETTINGS });
             return;

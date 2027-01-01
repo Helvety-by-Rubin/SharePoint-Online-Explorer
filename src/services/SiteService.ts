@@ -16,7 +16,11 @@ import {
   createSiteId,
 } from "../utils/validationUtils";
 import { generateStorageKey, normalizeUserId } from "../utils/serviceUtils";
-import { getStorageItem, setStorageItem } from "../utils/storageUtils";
+import {
+  getStorageItem,
+  setStorageItem,
+  removeStorageItem,
+} from "../utils/storageUtils";
 import { validateAndNormalizeUrl } from "../utils/urlUtils";
 import { normalizeAndFilterNavigableSites } from "../utils/siteFilteringUtils";
 
@@ -73,7 +77,7 @@ interface IStoredSitesRecord {
  */
 export class SiteService {
   private context: ApplicationCustomizerContext;
-  private storageKey: string;
+  private storageKey: string | undefined;
 
   /**
    * Creates a new instance of SiteService
@@ -100,12 +104,14 @@ export class SiteService {
       return cached;
     }
 
+    if (this.storageKey) removeStorageItem(this.storageKey, "sessionStorage");
     const result: ISitesResult = await withTimeout(
       this.getSitesFromSearch(),
       ERROR_MESSAGES.FETCH_SITES_NETWORK
     );
     const record: IStoredSitesRecord = { updatedAt: Date.now(), data: result };
-    setStorageItem(this.storageKey, record, "sessionStorage");
+    if (this.storageKey)
+      setStorageItem(this.storageKey, record, "sessionStorage");
     return result;
   }
 
@@ -113,6 +119,7 @@ export class SiteService {
    * Reads the cached sites, or undefined if they are missing, expired, or invalid
    */
   private getCachedSites(): ISitesResult | undefined {
+    if (!this.storageKey) return undefined;
     const stored = getStorageItem<unknown>(this.storageKey, "sessionStorage");
     if (!isPlainObject(stored) || !isPlainObject(stored.data)) {
       return undefined;
@@ -134,11 +141,8 @@ export class SiteService {
   /**
    * Creates the error for a failed response, with a user-friendly message
    */
-  private createResponseError(
-    response: SPHttpClientResponse,
-    errorText: string
-  ): AppError {
-    const cause: string = `HTTP ${response.status}: ${errorText}`;
+  private createResponseError(response: SPHttpClientResponse): AppError {
+    const cause: string = `HTTP ${response.status}`;
 
     if (response.status === 401 || response.status === 403) {
       return new AppError(ERROR_MESSAGES.FETCH_SITES_PERMISSIONS, cause);
@@ -371,12 +375,12 @@ export class SiteService {
           body: JSON.stringify(requestBody),
         }
       );
-    } catch (error: unknown) {
-      throw new AppError(ERROR_MESSAGES.FETCH_SITES_NETWORK, error);
+    } catch {
+      throw new AppError(ERROR_MESSAGES.FETCH_SITES_NETWORK);
     }
 
     if (!response.ok) {
-      throw this.createResponseError(response, await response.text());
+      throw this.createResponseError(response);
     }
 
     const responseData = await response.json();

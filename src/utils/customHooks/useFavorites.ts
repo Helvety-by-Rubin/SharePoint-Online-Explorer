@@ -128,7 +128,7 @@ export function useFavorites(userId: string): IUseFavoritesReturn {
         logError(
           LOG_SOURCE,
           new Error("Invalid site URL provided"),
-          `Cannot toggle favorite - invalid URL: ${siteUrl}`
+          "Cannot toggle favorite - invalid URL"
         );
         return;
       }

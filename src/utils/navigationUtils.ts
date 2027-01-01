@@ -59,6 +59,6 @@ export function navigateToSite(url: string, openInNewTab?: boolean): void {
     }
   } catch (error: unknown) {
     // Handle navigation errors gracefully
-    logError(LOG_SOURCE, error, `Error navigating to URL: ${trimmedUrl}`);
+    logError(LOG_SOURCE, error, "Error navigating to site");
   }
 }

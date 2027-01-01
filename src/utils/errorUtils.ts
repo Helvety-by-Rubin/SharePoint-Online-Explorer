@@ -1,39 +1,5 @@
+import { createDiagnostic } from "./errorHandlingUtils";
 import { Log } from "@microsoft/sp-core-library";
-
-/**
- * Extracts an error message from an unknown error type
- *
- * Safely extracts a string message from various error types:
- * - Error instances: returns error.message
- * - Strings: returns the string as-is
- * - Other types: converts to string using String()
- *
- * @param error - The error object (can be Error, string, or unknown type)
- * @returns A string representation of the error message
- * @throws Never throws - always returns a string
- *
- * @example
- * ```typescript
- * try {
- *   // some code
- * } catch (err: unknown) {
- *   const message = extractErrorMessage(err);
- *   logError('Component', err, 'Operation failed');
- * }
- * ```
- */
-export function extractErrorMessage(error: unknown): string {
-  if (error instanceof Error) {
-    return error.message || "Unknown error";
-  }
-  if (typeof error === "string") {
-    return error;
-  }
-  if (error === null || error === undefined) {
-    return "Unknown error";
-  }
-  return String(error);
-}
 
 /**
  * Redacts likely sensitive values from log messages.
@@ -45,48 +11,13 @@ function sanitizeLogMessage(message: string): string {
     .replace(/accesskey[^,\s]*/gi, "accessKey=[redacted]");
 }
 
-/**
- * Logs an error using SPFx Log utility with consistent formatting
- *
- * Formats and logs errors consistently across the application. Handles various
- * error types (Error instances, strings, unknown types) and extracts meaningful
- * messages for logging.
- *
- * @param source - The source/component name where the error occurred
- * @param error - The error object (can be Error, string, or unknown type)
- * @param context - Optional context information about where the error occurred
- * @throws Never throws - all errors are caught internally
- *
- * @example
- * ```typescript
- * try {
- *   // some operation
- * } catch (err: unknown) {
- *   logError('ComponentName', err, 'Operation failed');
- * }
- * ```
- */
+/** Keep only the operation and a fixed category. Exceptions can contain tenant data. */
 export function logError(
   source: string,
   error: unknown,
-  context?: string
+  context: string
 ): void {
-  const errorMessage = sanitizeLogMessage(extractErrorMessage(error));
-  const contextMessage = context
-    ? sanitizeLogMessage(`${context}: ${errorMessage}`)
-    : errorMessage;
-  let errorObj: Error;
-
-  if (error instanceof Error) {
-    errorObj = new Error(contextMessage);
-    errorObj.name = error.name;
-    errorObj.stack = error.stack;
-  } else {
-    errorObj = new Error(contextMessage);
-  }
-
-  // Log.error signature: Log.error(source, error)
-  Log.error(source, errorObj);
+  Log.error(source, createDiagnostic(error, sanitizeLogMessage(context)));
 }
 
 /**
